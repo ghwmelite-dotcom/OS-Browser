@@ -312,9 +312,8 @@ export function SettingsPage() {
         </Section>
 
         <Section title="Privacy & Security">
-          <Toggle label="Privacy Mode" desc="No history, cache, or logs recorded while active"
-            value={!!s.privacy_mode} onChange={v => autoSave({ privacy_mode: v })} />
-          <Toggle label="Ad Blocking" desc="Block ads, trackers, and malware at the network level"
+
+          <Toggle label="Content Blocking" desc="Apply configured blocking rules; this does not guarantee malware or tracker protection"
             value={!!s.ad_blocking} onChange={v => autoSave({ ad_blocking: v })} />
         </Section>
 
@@ -322,7 +321,7 @@ export function SettingsPage() {
           <Select label="Default Search Engine" desc="Used when typing search terms in the address bar"
             value={s.search_engine}
             options={[
-              { value: 'osbrowser', label: 'OS Browser AI' },
+              { value: 'osbrowser', label: 'Google (legacy OS Browser setting)' },
               { value: 'google', label: 'Google' },
               { value: 'duckduckgo', label: 'DuckDuckGo' },
               { value: 'bing', label: 'Bing' },
@@ -347,7 +346,7 @@ export function SettingsPage() {
         <Section title="Language">
           <Select label="Browser Language" desc="The language used for the browser interface"
             value={s.language}
-            options={[{ value: 'en', label: 'English' }, { value: 'tw', label: 'Twi (Akan)' }]}
+            options={[{ value: 'en', label: 'English' }, { value: 'tw', label: 'Twi (preview; interface incomplete)' }]}
             onChange={v => autoSave({ language: v })} />
         </Section>
 
@@ -357,7 +356,7 @@ export function SettingsPage() {
           <Row>
             <div>
               <span className="text-[14px] text-text-primary font-medium">OS Browser</span>
-              <p className="text-[12px] text-text-muted mt-0.5">Version 1.0.0 — Ghana's AI-Powered Browser</p>
+              <p className="text-[12px] text-text-muted mt-0.5">Version 1.0.0 — OS Browser Gov internal alpha</p>
             </div>
             <span className="text-[12px] text-text-muted">Designed & Developed by Osborn Hodges | Powered by RSIMD(OHCS)</span>
           </Row>

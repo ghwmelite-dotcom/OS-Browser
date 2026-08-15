@@ -66,12 +66,12 @@ export function Onboarding({ onComplete }: OnboardingProps) {
               <div className="flex-1" style={{ background: '#FCD116' }} />
               <div className="flex-1" style={{ background: '#006B3F' }} />
             </div>
-            <h2 className="text-[20px] sm:text-[24px] font-bold text-text-primary mb-3">Welcome to OS Browser</h2>
+            <h2 className="text-[20px] sm:text-[24px] font-bold text-text-primary mb-3">Welcome to OS Browser Gov</h2>
             <p className="text-[14px] text-text-secondary leading-relaxed max-w-[400px] mx-auto mb-2">
-              Ghana's purpose-built desktop browser with 12 features designed for civil servants.
+              Internal alpha for Ghana public-service browsing and continuity workflows.
             </p>
             <p className="text-[13px] text-text-muted max-w-[400px] mx-auto">
-              Secure messaging, government portals, mobile money tracking, offline access, and more —
+              Government portal shortcuts, local workspaces, and bandwidth monitoring —
               all in one browser built for your daily work.
             </p>
           </div>
@@ -137,15 +137,15 @@ export function Onboarding({ onComplete }: OnboardingProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 max-w-[420px] mx-auto text-left">
               {([
                 { icon: Building2, label: 'Gov Services Hub', desc: '25+ government portals', color: '#CE1126' },
-                { icon: Lock, label: 'Encrypted Messenger', desc: '.gov.gh secure chat', color: '#0EA5E9' },
-                { icon: Languages, label: 'Translation', desc: '7 Ghanaian languages', color: '#006B3F' },
-                { icon: Download, label: 'Offline Library', desc: 'Save pages for offline', color: '#6366F1' },
-                { icon: Smartphone, label: 'Mobile Money', desc: 'Payment tracking', color: '#F59E0B' },
-                { icon: Battery, label: 'Dumsor Guard', desc: 'Power outage protection', color: '#10B981' },
+                { icon: Lock, label: 'Messaging Preview', desc: 'Not approved for classified work', color: '#0EA5E9' },
+                { icon: Languages, label: 'Ghanaian Phrasebook', desc: 'Limited offline phrase lookup', color: '#006B3F' },
+                { icon: Download, label: 'Offline Library', desc: 'Page capture disabled in alpha', color: '#6366F1' },
+                { icon: Smartphone, label: 'Mobile Money Records', desc: 'Disabled in internal alpha', color: '#F59E0B' },
+                { icon: Battery, label: 'Tab Recovery', desc: 'Restores saved tab URLs', color: '#10B981' },
                 { emoji: '\u2B07\uFE0F', label: 'Resumable Downloads', desc: 'Pause, resume & retry with cost tracking', color: '#7C3AED' },
-                { emoji: '\uD83D\uDCC2', label: 'Workspaces', desc: 'Isolated environments for work & personal', color: '#0891B2' },
+                { emoji: '\uD83D\uDCC2', label: 'Workspaces', desc: 'Task groups, not security boundaries', color: '#0891B2' },
                 { emoji: '\uD83C\uDFAC', label: 'Screen Recorder', desc: 'Record & annotate for IT support', color: '#DC2626' },
-                { emoji: '\uD83D\uDD10', label: 'TOTP Authenticator', desc: 'Built-in 2FA code generator', color: '#059669' },
+                { emoji: '\uD83D\uDD10', label: 'Sensitive tools', desc: 'Identity, passwords and TOTP disabled', color: '#059669' },
                 { emoji: '\uD83D\uDCD6', label: 'Reading Mode + TTS', desc: 'Read aloud in 9 languages', color: '#D97706' },
                 { emoji: '\u2728', label: 'AI Page Actions', desc: '10 one-click AI actions on any page', color: '#8B5CF6' },
               ] as Array<{ icon?: any; emoji?: string; label: string; desc: string; color: string }>).map(({ icon: Icon, emoji, label, desc, color }) => (
@@ -164,7 +164,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
           </div>
         );
 
-      // Step 3: GovChat — Secure Messaging
+      // Step 3: GovChat — Internal Preview
       case 3:
         return (
           <div className="text-center">
@@ -172,13 +172,13 @@ export function Onboarding({ onComplete }: OnboardingProps) {
               style={{ background: 'linear-gradient(135deg, #D4A017 0%, #006B3F 100%)' }}>
               <Shield size={40} className="text-white" />
             </div>
-            <h2 className="text-[18px] sm:text-[22px] font-bold text-text-primary mb-2">GovChat — Secure Messaging</h2>
+            <h2 className="text-[18px] sm:text-[22px] font-bold text-text-primary mb-2">GovChat — Internal Preview</h2>
             <p className="text-[13px] text-text-muted mb-5 max-w-[380px] mx-auto">
-              Chat with government colleagues using end-to-end encryption. Share files, send voice notes, make video calls. Your conversations are protected with military-grade encryption.
+              Messaging security and operational controls are still being validated. Do not send classified, confidential, personal, or production government information in this alpha.
             </p>
             <div className="max-w-[380px] mx-auto space-y-2 text-left">
               {[
-                { label: 'End-to-end encrypted messages', detail: 'UNCLASSIFIED to SECRET classification' },
+                { label: 'Encryption under verification', detail: 'No classified-information approval' },
                 { label: 'Voice notes & file sharing', detail: 'Documents, images up to 50MB' },
                 { label: 'Video & audio calls', detail: '1:1 calls built right in' },
                 { label: 'People directory', detail: 'Find colleagues by name or ministry' },
@@ -266,8 +266,8 @@ export function Onboarding({ onComplete }: OnboardingProps) {
               {[
                 { tip: 'Press Ctrl+K to find anything', detail: 'Features, tabs, actions, settings — all searchable.' },
                 { tip: 'Click the sidebar icons to open feature panels', detail: 'Each icon represents a different tool from the Kente System.' },
-                { tip: 'Your data stays on your device — always', detail: 'No cloud sync, no telemetry, no tracking.' },
-                { tip: 'Right-click any page for quick actions', detail: 'Save offline, translate, screenshot, and more.' },
+                { tip: 'Check where an action sends data', detail: 'Online tools send request data to configured services.' },
+                { tip: 'Treat previews as test tools', detail: 'Offline capture, private browsing, identity, messaging, and MoMo are disabled.' },
               ].map(({ tip, detail }) => (
                 <div key={tip} className="flex items-start gap-3 p-3 rounded-xl"
                   style={{ background: 'var(--color-surface-2)' }}>
@@ -299,7 +299,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
             <h2 className="text-[20px] sm:text-[24px] font-bold text-text-primary mb-2">You're All Set!</h2>
             <p className="text-[18px] text-text-primary mb-3">Akwaaba! {'\u{1F1EC}\u{1F1ED}'}</p>
             <p className="text-[14px] text-text-secondary max-w-[380px] mx-auto mb-2">
-              Welcome! Start browsing and explore all 12 features designed to make your work easier, faster, and more secure.
+              Welcome! Start with ordinary browsing, trusted portal shortcuts, workspaces, and bandwidth monitoring.
             </p>
             <p className="text-[12px] text-text-muted max-w-[380px] mx-auto">
               Press Ctrl+K at any time to find what you need, or explore the sidebar to discover your tools.

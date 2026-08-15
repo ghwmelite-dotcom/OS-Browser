@@ -3,23 +3,11 @@ import type { Env } from '../types';
 
 type Variables = { deviceId: string };
 
-export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: Variables }>(async (c, next) => {
-  const authHeader = c.req.header('Authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
-    return c.json({ error: 'Missing device token' }, 401);
-  }
-
-  const token = authHeader.slice(7);
-  const deviceData = await c.env.SESSIONS.get(`device:${token}`, 'json') as any;
-
-  if (!deviceData) {
-    return c.json({ error: 'Invalid or revoked device token' }, 401);
-  }
-
-  if (deviceData.suspended) {
-    return c.json({ error: 'Device suspended due to abuse' }, 403);
-  }
-
-  c.set('deviceId', deviceData.id);
-  await next();
+export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: Variables }>(async (c) => {
+  // Sprint 0 containment: all legacy device tokens are invalid because they
+  // were rooted in a client-embedded enrollment secret.
+  return c.json({
+    error: 'AI device identity is not configured',
+    code: 'AI_DEVICE_IDENTITY_NOT_CONFIGURED',
+  }, 503);
 });

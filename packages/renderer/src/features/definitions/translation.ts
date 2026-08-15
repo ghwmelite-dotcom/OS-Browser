@@ -7,9 +7,6 @@ const dispatchTranslation = () => {
   window.dispatchEvent(new CustomEvent('os-browser:translation-panel'));
 };
 
-const translateTo = (lang: string) => {
-  window.dispatchEvent(new CustomEvent('os-browser:translate-to', { detail: { language: lang } }));
-};
 
 // Lazy-load the Translation panel for the sidebar
 const LazyTranslationPanel = React.lazy(() =>
@@ -31,7 +28,7 @@ const TranslationIndicator: React.FC<StatusBarIndicatorProps> = ({ stripColor })
       fontFamily: 'inherit',
       whiteSpace: 'nowrap' as const,
     },
-    title: 'Translation — Click to change language',
+    title: 'Ghanaian Phrasebook (Preview)',
   },
     React.createElement(Languages, { size: 12, style: { color: stripColor } }),
     React.createElement('span', { style: { fontWeight: 600 } }, langCode),
@@ -41,8 +38,8 @@ const TranslationIndicator: React.FC<StatusBarIndicatorProps> = ({ stripColor })
 // ── Feature Definition ──────────────────────────────────────────────
 const translationFeature = {
   id: 'translation',
-  name: 'Translation',
-  description: 'Translate pages and text between English and Ghanaian languages — Twi, Ga, Ewe, Dagbani, Hausa, Fante.',
+  name: 'Ghanaian Phrasebook (Preview)',
+  description: 'Limited offline phrase lookup for English and selected Ghanaian languages; not full-page translation.',
   stripColor: '#5DCAA5',
   icon: Languages,
   category: 'communication' as const,
@@ -60,73 +57,42 @@ const translationFeature = {
     },
     toolbar: {
       icon: Globe,
-      label: 'Translate Page',
+      label: 'Open Phrasebook',
       order: 3,
       onClick: () => dispatchTranslation(),
-      dropdownItems: [
-        {
-          id: 'translation:twi',
-          label: 'Translate to Twi',
-          onClick: () => translateTo('twi'),
-        },
-        {
-          id: 'translation:ga',
-          label: 'Translate to Ga',
-          onClick: () => translateTo('ga'),
-        },
-        {
-          id: 'translation:ewe',
-          label: 'Translate to Ewe',
-          onClick: () => translateTo('ewe'),
-        },
-        {
-          id: 'translation:dagbani',
-          label: 'Translate to Dagbani',
-          onClick: () => translateTo('dagbani'),
-        },
-        {
-          id: 'translation:hausa',
-          label: 'Translate to Hausa',
-          onClick: () => translateTo('hausa'),
-        },
-        {
-          id: 'translation:fante',
-          label: 'Translate to Fante',
-          onClick: () => translateTo('fante'),
-        },
-      ],
+      dropdownItems: [],
     },
     commandBar: [
       {
         id: 'translation:translate-page',
-        label: 'Translate page',
-        description: 'Translate the current page to a Ghanaian language',
+        label: 'Open Ghanaian phrasebook',
+        description: 'Look up supported offline phrases; full-page translation is unavailable',
         keywords: ['translate', 'page', 'language', 'convert', 'text'],
         action: () => dispatchTranslation(),
         group: 'Translation',
       },
       {
         id: 'translation:to-twi',
-        label: 'Translate to Twi',
-        description: 'Translate page content to Twi',
+        label: 'Open Twi phrasebook',
+        description: 'Look up supported English and Twi phrases',
         keywords: ['twi', 'akan', 'translate', 'ashanti', 'language'],
-        action: () => translateTo('twi'),
+        action: () => dispatchTranslation(),
         group: 'Translation',
       },
       {
         id: 'translation:to-ga',
-        label: 'Translate to Ga',
-        description: 'Translate page content to Ga',
+        label: 'Open Ga phrasebook',
+        description: 'Look up supported English and Ga phrases',
         keywords: ['ga', 'accra', 'translate', 'language'],
-        action: () => translateTo('ga'),
+        action: () => dispatchTranslation(),
         group: 'Translation',
       },
       {
         id: 'translation:to-ewe',
-        label: 'Translate to Ewe',
-        description: 'Translate page content to Ewe',
+        label: 'Open Ewe phrasebook',
+        description: 'Look up supported English and Ewe phrases',
         keywords: ['ewe', 'volta', 'translate', 'language'],
-        action: () => translateTo('ewe'),
+        action: () => dispatchTranslation(),
         group: 'Translation',
       },
       {

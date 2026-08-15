@@ -4,47 +4,55 @@ import path from 'path';
 
 const API_BASE = 'https://os-browser-api.ghwmelite.workers.dev';
 
-function getTokenPath(): string {
-  return path.join(app.getPath('userData'), '.device-token');
+const ENC_FILE = '.device-token';
+const LEGACY_PLAIN_FILE = '.device-token.plain';
+
+let cachedToken: string | null = null;
+
+function getEncPath(): string {
+  return path.join(app.getPath('userData'), ENC_FILE);
+}
+function getLegacyPlainPath(): string {
+  return path.join(app.getPath('userData'), LEGACY_PLAIN_FILE);
 }
 
 function getDeviceToken(): string | null {
-  const tokenPath = getTokenPath();
-  if (fs.existsSync(tokenPath) && safeStorage.isEncryptionAvailable()) {
-    const encrypted = fs.readFileSync(tokenPath);
-    return safeStorage.decryptString(encrypted);
+  // Remove tokens written by the former plaintext fallback.
+  try { fs.unlinkSync(getLegacyPlainPath()); } catch {}
+
+  if (cachedToken) return cachedToken;
+
+  // Try encrypted first
+  try {
+    const encPath = getEncPath();
+    if (fs.existsSync(encPath) && safeStorage.isEncryptionAvailable()) {
+      const encrypted = fs.readFileSync(encPath);
+      const decoded = safeStorage.decryptString(encrypted);
+      if (decoded) { cachedToken = decoded; return decoded; }
+    }
+  } catch (err) {
+    console.warn('[device-token] encrypted read failed:', (err as Error).message);
   }
+
   return null;
 }
 
-function saveDeviceToken(token: string): void {
-  if (safeStorage.isEncryptionAvailable()) {
-    const encrypted = safeStorage.encryptString(token);
-    fs.writeFileSync(getTokenPath(), encrypted);
-  }
+
+function clearDeviceToken(): void {
+  cachedToken = null;
+  try { fs.unlinkSync(getEncPath()); } catch {}
+  try { fs.unlinkSync(getLegacyPlainPath()); } catch {}
 }
 
 export async function ensureDeviceRegistered(): Promise<string> {
-  let token = getDeviceToken();
-  if (token) return token;
+  const existing = getDeviceToken();
+  if (existing) return existing;
 
-  const response = await fetch(`${API_BASE}/api/v1/register-device`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ app_version: app.getVersion() }),
-  });
-
-  if (!response.ok) throw new Error('Device registration failed');
-  const data = await response.json() as any;
-  token = data.device_token;
-  saveDeviceToken(token!);
-  return token!;
+  throw new Error('Device enrollment is not configured');
 }
 
-export async function aiRequest(endpoint: string, body: Record<string, any>): Promise<any> {
-  const token = await ensureDeviceRegistered();
-
-  const response = await fetch(`${API_BASE}/api/v1/ai/${endpoint}`, {
+async function postAI(endpoint: string, body: Record<string, any>, token: string): Promise<Response> {
+  return fetch(`${API_BASE}/api/v1/ai/${endpoint}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -52,6 +60,16 @@ export async function aiRequest(endpoint: string, body: Record<string, any>): Pr
     },
     body: JSON.stringify(body),
   });
+}
+
+export async function aiRequest(endpoint: string, body: Record<string, any>): Promise<any> {
+  const token = await ensureDeviceRegistered();
+  const response = await postAI(endpoint, body, token);
+
+  // Rejected legacy tokens are removed but never replaced through shared-secret enrollment.
+  if (response.status === 401) {
+    clearDeviceToken();
+  }
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({ error: 'Request failed' }));

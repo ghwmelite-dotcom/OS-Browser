@@ -34,17 +34,10 @@ exports.default = async function afterPack(context) {
     );
   }
 
-  // 2. Remove LICENSES.chromium.html (8.8 MB, not needed for distribution)
-  const licensesFile = path.join(appOutDir, 'LICENSES.chromium.html');
-  if (fs.existsSync(licensesFile)) {
-    const stat = fs.statSync(licensesFile);
-    fs.unlinkSync(licensesFile);
-    console.log(
-      `[afterPack] Removed LICENSES.chromium.html, saved ${(stat.size / 1024 / 1024).toFixed(1)} MB`,
-    );
-  }
+  // 2. Preserve LICENSES.chromium.html for third-party attribution compliance.
 
-  // 3. Remove junk files from node_modules inside the asar
+
+  // 3. Report packaged resources from node_modules inside the asar
   // (electron-builder handles this via files config, but clean up any stragglers)
   const resourcesDir = path.join(appOutDir, 'resources');
   if (fs.existsSync(resourcesDir)) {

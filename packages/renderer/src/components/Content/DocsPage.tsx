@@ -232,24 +232,24 @@ export function DocsPage() {
                 style={{ background: 'var(--color-surface-1)', border: '1px solid var(--color-border-1)' }}
               >
                 <p className="text-[14px] text-text-primary leading-relaxed">
-                  Welcome to <strong>OS Browser</strong> — Ghana's purpose-built desktop browser, designed for civil servants
-                  and government workers. With 12 specialised features across productivity, communication, government services,
-                  and more, OS Browser transforms your daily work experience.
+                  Welcome to <strong>OS Browser Gov</strong>, an internal alpha being evaluated for Ghana public-service
+                  browsing and continuity workflows. Preview tools are not approved for classified information,
+                  production identity storage, or general public deployment.
                 </p>
               </div>
 
               <h3 className="text-[16px] font-semibold text-text-primary mb-3">What is OS Browser?</h3>
               <p className="text-[13px] text-text-secondary leading-relaxed mb-6">
-                OS Browser is a modern Chromium-based browser built specifically for Ghana's public sector. It comes pre-loaded
-                with tools to access government portals, manage mobile money, translate between Ghanaian languages, send encrypted
-                messages to fellow civil servants, and much more — all while keeping your data private and stored locally on your device.
+                OS Browser Gov is a Chromium-based browser with government portal shortcuts, local workspaces,
+                bandwidth monitoring, and optional online assistance. Portal links are conveniences rather than
+                authenticity guarantees, and online actions send request data to their configured services.
               </p>
 
               <h3 className="text-[16px] font-semibold text-text-primary mb-3">Setting Up Your Profile</h3>
               <ul className="text-[13px] text-text-secondary space-y-2 mb-6 ml-1">
                 <BulletItem>On first launch, the onboarding guide will walk you through entering your name and email</BulletItem>
                 <BulletItem>Your profile generates a personalised avatar displayed throughout the browser</BulletItem>
-                <BulletItem>All profile data is stored locally — never sent to any server</BulletItem>
+                <BulletItem>Profile data is stored locally; online actions have separate, deployment-specific data flows</BulletItem>
               </ul>
 
               <h3 className="text-[16px] font-semibold text-text-primary mb-3">First Steps</h3>
@@ -348,7 +348,7 @@ export function DocsPage() {
                 </p>
                 <ul className="text-[13px] text-text-secondary space-y-2 ml-1">
                   <BulletItem>Set per-network budgets for <strong>MTN</strong>, <strong>Telecel</strong>, and <strong>AT</strong></BulletItem>
-                  <BulletItem>Toggle <strong>Lite Mode</strong> with <KbdInline>Ctrl+Shift+L</KbdInline> to compress pages and block heavy media</BulletItem>
+                  <BulletItem>Request-level Lite Mode and content compression are disabled pending verification</BulletItem>
                   <BulletItem>View the full data dashboard at <InlineUrl url="os-browser://data" /></BulletItem>
                   <BulletItem>Status bar shows real-time GH&#x20B5; spend and remaining budget</BulletItem>
                 </ul>
@@ -406,14 +406,14 @@ export function DocsPage() {
                 </div>
               </FeatureBlock>
 
-              <FeatureBlock icon={IdCard} title="GhanaCard Identity" accentColor="#CE1126">
+              <FeatureBlock icon={IdCard} title="Identity Tools (Disabled in Alpha)" accentColor="#CE1126">
                 <p className="text-[13px] text-text-secondary leading-relaxed mb-3">
-                  Securely store your GhanaCard details and civil service credentials for auto-fill on government sites.
+                  GhanaCard storage and automatic identity form filling are not approved for use in this alpha.
                 </p>
                 <ul className="text-[13px] text-text-secondary space-y-2 ml-1">
-                  <BulletItem>Store your <strong>GhanaCard number</strong> and civil service credentials locally</BulletItem>
-                  <BulletItem>Auto-fill on <strong>.gov.gh</strong> sites when filling forms that request your ID</BulletItem>
-                  <BulletItem>All data stored <strong>locally only</strong> — encrypted on your device, never transmitted</BulletItem>
+                  <BulletItem>Do not enter or store GhanaCard numbers in the internal-alpha build</BulletItem>
+                  <BulletItem>A <strong>.gov.gh</strong> suffix alone is not proof that a page or form is safe</BulletItem>
+                  <BulletItem>Identity storage requires encryption, deletion, recovery, and governance acceptance testing</BulletItem>
                 </ul>
               </FeatureBlock>
             </div>
@@ -437,13 +437,13 @@ export function DocsPage() {
 
               <FeatureBlock icon={Download} title="Offline Library" accentColor="#6366F1">
                 <p className="text-[13px] text-text-secondary leading-relaxed mb-3">
-                  Save pages for offline access — essential for areas with unreliable connectivity.
+                  The library UI is a preview. Full-page capture and automatic offline form submission are disabled.
                 </p>
                 <ul className="text-[13px] text-text-secondary space-y-2 ml-1">
-                  <BulletItem>Save any page with <KbdInline>Ctrl+Shift+S</KbdInline></BulletItem>
-                  <BulletItem>Auto-caches <strong>.gov.gh</strong> sites you visit frequently</BulletItem>
-                  <BulletItem>Queues form submissions when offline and sends them when back online</BulletItem>
-                  <BulletItem>Browse your saved pages at <InlineUrl url="os-browser://offline" /></BulletItem>
+                  <BulletItem>Do not rely on saved-page placeholders as complete offline copies</BulletItem>
+                  <BulletItem>Automatic government-site caching is not verified</BulletItem>
+                  <BulletItem>Automatic form queuing and submission are not available in this alpha</BulletItem>
+                  <BulletItem>Offline page capture remains unavailable until end-to-end verification passes</BulletItem>
                 </ul>
               </FeatureBlock>
 
@@ -466,9 +466,9 @@ export function DocsPage() {
             <div ref={setSectionRef('communication')} className="mb-16">
               <SectionHeading icon={Languages} title="Communication" color="#0EA5E9" />
 
-              <FeatureBlock icon={Globe} title="Translation" accentColor="#0EA5E9">
+              <FeatureBlock icon={Globe} title="Ghanaian Phrasebook (Preview)" accentColor="#0EA5E9">
                 <p className="text-[13px] text-text-secondary leading-relaxed mb-3">
-                  Translate between 7 Ghanaian languages with 45+ offline phrases per language pair.
+                  Look up a limited set of offline phrases for English and selected Ghanaian languages.
                 </p>
                 <ul className="text-[13px] text-text-secondary space-y-2 mb-4 ml-1">
                   <BulletItem>Supported languages: <strong>English, Twi, Ga, Ewe, Dagbani, Hausa, Fante</strong></BulletItem>
@@ -489,16 +489,16 @@ export function DocsPage() {
                 </div>
               </FeatureBlock>
 
-              <FeatureBlock icon={Lock} title="Encrypted Messenger" accentColor="#0EA5E9">
+              <FeatureBlock icon={Lock} title="Messaging (Internal Preview)" accentColor="#0EA5E9">
                 <p className="text-[13px] text-text-secondary leading-relaxed mb-3">
-                  Real-time end-to-end encrypted messaging built exclusively for .gov.gh email holders.
+                  Messaging security and operational controls are still under validation.
                 </p>
                 <ul className="text-[13px] text-text-secondary space-y-2 ml-1">
-                  <BulletItem>Open with <KbdInline>Ctrl+Shift+M</KbdInline> or from the sidebar</BulletItem>
-                  <BulletItem><strong>ECDH P-256</strong> key exchange + <strong>AES-GCM 256-bit</strong> encryption — military-grade security</BulletItem>
-                  <BulletItem>Auto-approved registration for <strong>.gov.gh</strong> email addresses</BulletItem>
-                  <BulletItem><strong>WebSocket</strong> real-time delivery — messages arrive instantly</BulletItem>
-                  <BulletItem>Messages are encrypted on your device before sending — the server never sees plaintext</BulletItem>
+                  <BulletItem>Messaging entry points are disabled in this alpha</BulletItem>
+                  <BulletItem>Do not send classified, confidential, personal, or production government information</BulletItem>
+                  <BulletItem>A <strong>.gov.gh</strong> email suffix is not complete identity assurance</BulletItem>
+                  <BulletItem>Delivery, recovery, and retention controls require acceptance testing</BulletItem>
+                  <BulletItem>Do not rely on this preview for confidentiality or identity assurance</BulletItem>
                 </ul>
               </FeatureBlock>
             </div>
@@ -509,14 +509,14 @@ export function DocsPage() {
             <div ref={setSectionRef('finance')} className="mb-16">
               <SectionHeading icon={CreditCard} title="Finance" color="#F59E0B" />
 
-              <FeatureBlock icon={Smartphone} title="Mobile Money Quick Pay" accentColor="#F59E0B">
+              <FeatureBlock icon={Smartphone} title="Mobile Money Records (Disabled in Alpha)" accentColor="#F59E0B">
                 <p className="text-[13px] text-text-secondary leading-relaxed mb-3">
-                  Manage your mobile money accounts and track payments directly from the browser.
+                  This preview is disabled. It does not link accounts, execute payments, verify recipients, or confirm provider receipts.
                 </p>
                 <ul className="text-[13px] text-text-secondary space-y-2 mb-4 ml-1">
-                  <BulletItem>Link accounts from <strong>MTN MoMo</strong>, <strong>Telecel Cash</strong>, and <strong>AirtelTigo Money</strong></BulletItem>
-                  <BulletItem>View <strong>payment receipts</strong> with full transaction details</BulletItem>
-                  <BulletItem>Generate <strong>monthly statements</strong> for record-keeping</BulletItem>
+                  <BulletItem>Do not enter mobile money account or transaction details in this alpha</BulletItem>
+                  <BulletItem>User-entered records are not provider-confirmed receipts</BulletItem>
+                  <BulletItem>Statement export is not approved for financial record-keeping</BulletItem>
                   <BulletItem><strong>Budget tracking</strong> with GH&#x20B5; formatting — see where your money goes</BulletItem>
                 </ul>
                 <div className="flex flex-wrap gap-3">
@@ -598,15 +598,12 @@ export function DocsPage() {
                     <Shortcut keys="Ctrl+H" desc="History" />
                     <Shortcut keys="Ctrl+B" desc="Bookmarks" />
                     <Shortcut keys="Ctrl+D" desc="Bookmark Current Page" />
-                    <Shortcut keys="Ctrl+Shift+N" desc="Private Window" />
 
                     <tr><td colSpan={2} className="px-5 pt-6 pb-2 text-[11px] font-bold text-text-muted uppercase tracking-wider">Features</td></tr>
-                    <Shortcut keys="Ctrl+Shift+S" desc="Save Page Offline" />
                     <Shortcut keys="Ctrl+Shift+O" desc="AskOzzy" />
                     <Shortcut keys="Ctrl+J" desc="AI Assistant" />
                     <Shortcut keys="Ctrl+Shift+M" desc="Encrypted Messenger" />
                     <Shortcut keys="Ctrl+Shift+X" desc="Screenshot-to-Report" />
-                    <Shortcut keys="Ctrl+Shift+L" desc="Toggle Lite Mode (Data Saver)" />
                   </tbody>
                 </table>
               </div>
@@ -621,32 +618,32 @@ export function DocsPage() {
               <div className="space-y-4">
                 {[
                   {
-                    title: 'Local-First Data Storage',
-                    desc: 'All browsing data, bookmarks, history, credentials, and settings are stored locally on your device. Nothing is sent to external servers or cloud services.',
+                    title: 'Local Browser State',
+                    desc: 'History, bookmarks, and settings are stored on the device. Online features send request data to configured services.',
                   },
                   {
-                    title: 'No Cloud Telemetry',
-                    desc: 'OS Browser does not collect usage analytics, track your browsing habits, or send telemetry data to any service. Your activity is yours alone.',
+                    title: 'Deployment Review Required',
+                    desc: 'Telemetry, service retention, and data residency must be verified against the deployed configuration before a managed pilot.',
                   },
                   {
-                    title: 'End-to-End Encrypted Messaging',
-                    desc: 'The Encrypted Messenger uses ECDH P-256 key exchange and AES-GCM 256-bit encryption. Messages are encrypted on your device before transmission — the server never sees plaintext.',
+                    title: 'Messaging Preview',
+                    desc: 'Messaging is not approved for classified or sensitive information while encryption, verification, retention, and recovery controls are under test.',
                   },
                   {
-                    title: 'Government Domain Validation',
-                    desc: 'OS Browser validates .gov.gh domains to ensure you are accessing legitimate government services. The GhanaCard Identity feature only auto-fills on verified government sites.',
+                    title: 'Government Portal Shortcuts',
+                    desc: 'Portal links and URL heuristics are convenience aids, not proof that a destination is authentic or safe. Certificate warnings remain authoritative.',
                   },
                   {
-                    title: 'Encrypted Credential Storage',
-                    desc: 'GhanaCard details, mobile money references, and saved passwords are stored using encrypted local storage. Even on shared devices, your data remains protected.',
+                    title: 'Sensitive Storage Disabled',
+                    desc: 'The current local application database is not encrypted at rest. Do not store GhanaCard or other sensitive identity data in this alpha.',
                   },
                   {
-                    title: 'Private Windows',
-                    desc: 'Open a private window (Ctrl+Shift+N) for a completely separate session. No history, cache, or cookies are retained after the window closes.',
+                    title: 'Private Browsing Disabled',
+                    desc: 'Private-window entry points are disabled until storage isolation and deletion behaviour pass acceptance testing.',
                   },
                   {
-                    title: 'Phishing Protection',
-                    desc: 'The Digital Literacy AI scans pages in real time and assigns a traffic-light safety rating, warning you before you interact with potentially fraudulent sites.',
+                    title: 'URL Heuristic Preview',
+                    desc: 'Traffic-light guidance is advisory and can be wrong. Verify the exact domain and certificate before entering credentials or payment details.',
                   },
                 ].map((item) => (
                   <div key={item.title} className="flex items-start gap-3">

@@ -22,22 +22,11 @@ healthRoutes.get('/models', (c) => {
   return c.json({ models: AI_MODELS });
 });
 
-healthRoutes.post('/register-device', async (c) => {
-  const body = await c.req.json<{ app_version?: string; secret?: string }>().catch(() => ({}));
-
-  // Validate device registration secret to prevent unauthorized registrations
-  if (!('secret' in body) || !body.secret || body.secret !== c.env.DEVICE_REGISTRATION_SECRET) {
-    return c.json({ error: 'Invalid registration secret' }, 403);
-  }
-
-  const token = crypto.randomUUID() + '-' + crypto.randomUUID();
-  const deviceId = crypto.randomUUID();
-
-  await c.env.SESSIONS.put(`device:${token}`, JSON.stringify({
-    id: deviceId,
-    created_at: new Date().toISOString(),
-    app_version: body.app_version || '1.0.0',
-  }));
-
-  return c.json({ device_token: token, device_id: deviceId });
+healthRoutes.post('/register-device', (c) => {
+  // A reusable secret embedded in every client cannot establish device identity.
+  // Do not parse input or mutate KV until an authoritative flow is implemented.
+  return c.json({
+    error: 'Device enrollment is not configured',
+    code: 'DEVICE_ENROLLMENT_NOT_CONFIGURED',
+  }, 503);
 });

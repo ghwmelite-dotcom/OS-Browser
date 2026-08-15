@@ -10,7 +10,7 @@ export function HelpPage() {
 
   const suggestionChips = [
     'How do I use GovChat?',
-    'How to save pages offline?',
+    'Why is offline page capture disabled?',
     'How to play games?',
   ];
 
@@ -54,7 +54,7 @@ export function HelpPage() {
     { icon: Target, name: 'Focus Mode', desc: 'Block distracting sites. Track your focus time.' },
     { icon: Columns, name: 'Split Screen', desc: 'View two tabs side by side for comparing documents.' },
     { icon: Camera, name: 'Screenshot', desc: 'Capture visible area or full page. Save as PNG or JPEG.' },
-    { icon: Shield, name: 'GovChat Messenger', desc: 'Matrix-based encrypted messenger for secure government communication with voice notes, file sharing, and video calls.' },
+    { icon: Shield, name: 'GovChat Preview', desc: 'Messaging preview; do not use for classified, confidential, or production government information.' },
     { icon: Gamepad2, name: 'GovPlay Game Center', desc: '12 built-in games including Oware, Chess, Ludo, Sudoku, and more. Play offline anytime.' },
     { icon: Video, name: 'Video & Audio Calls', desc: 'Crystal-clear 1:1 video and audio calls built right into GovChat conversations.' },
     { icon: Users, name: 'People Directory', desc: 'Find colleagues by name, department, or ministry. Start conversations instantly.' },
@@ -124,7 +124,7 @@ export function HelpPage() {
               <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: '#D4A017' }}>
                 <Shield size={18} className="text-white" />
               </div>
-              <p className="text-[13px] text-text-primary font-semibold">Matrix-based encrypted messenger for government communication</p>
+              <p className="text-[13px] text-text-primary font-semibold">Messaging preview — security and identity controls are under validation</p>
             </div>
             <div className="space-y-3 text-[12px] text-text-secondary">
               <div>
@@ -138,11 +138,11 @@ export function HelpPage() {
               <div>
                 <p className="font-semibold text-text-primary mb-1">Features</p>
                 <ul className="list-disc list-inside space-y-1 text-text-muted">
-                  <li>End-to-end encrypted messages</li>
+                  <li>Encryption and device verification are under acceptance testing</li>
                   <li>Voice notes — record and send audio messages</li>
                   <li>File sharing — documents, images up to 50MB</li>
                   <li>Reactions and emoji</li>
-                  <li>Message classification (UNCLASSIFIED to SECRET)</li>
+                  <li>Not approved for classified or sensitive information</li>
                   <li>People directory — find colleagues by name, ministry, or department</li>
                   <li>Video & audio calls — click the phone/camera icons in DM conversations</li>
                 </ul>
@@ -501,7 +501,7 @@ export function HelpPage() {
             </svg>
           </div>
           <h3 className="text-[16px] font-bold text-text-primary">OS Browser v1.0.0</h3>
-          <p className="text-[12px] text-text-muted mt-1">Ghana's AI-Powered Desktop Browser</p>
+          <p className="text-[12px] text-text-muted mt-1">OS Browser Gov internal alpha</p>
           <p className="text-[11px] text-text-muted mt-1">Built by OHCS — Powered by Cloudflare Workers AI</p>
           <a href="https://github.com/ghwmelite-dotcom/OS-Browser" target="_blank"
             className="inline-block mt-3 text-[12px] font-medium" style={{ color: 'var(--color-accent)' }}>

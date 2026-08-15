@@ -8,15 +8,17 @@
 
 [![Version](https://img.shields.io/badge/OS_Browser-v1.0.0-D4A017?style=flat-square&labelColor=050505)](https://github.com/ghwmelite-dotcom/OS-Browser)
 [![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square&labelColor=050505&logo=windows&logoColor=white)](#-getting-started)
-[![Electron 33](https://img.shields.io/badge/Built_with-Electron_33-47848F?style=flat-square&labelColor=050505&logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![Electron 43](https://img.shields.io/badge/Built_with-Electron_43-47848F?style=flat-square&labelColor=050505&logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![Cloudflare Workers AI](https://img.shields.io/badge/AI_Powered-Cloudflare_Workers_AI-F38020?style=flat-square&labelColor=050505&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers-ai/)
 [![Made in Ghana](https://img.shields.io/badge/Made_in-Ghana_🇬🇭-006B3F?style=flat-square&labelColor=050505)](https://osbrowser.askozzy.work/)
 
-**Built for civil servants. Designed for Ghana. Powered by AI.**
+**OS Browser Gov — internal alpha for Ghana's public service.**
 
 </div>
 
-OS Browser is a standalone desktop browser built specifically for Ghana's public sector. It combines a full Chromium-based browsing experience with built-in AI assistance, government portal quick-access, Twi language translation, network-level ad blocking, and government-grade privacy — all in a beautiful Ghana-inspired interface.
+OS Browser Gov is an internal-alpha desktop browser being evaluated for Ghana public-service workflows. The current build combines Chromium-based browsing, government portal shortcuts, local workspace tools, bandwidth monitoring, and optional AI assistance. It is not approved for classified information, production identity storage, or general public deployment.
+
+> **Alpha notice:** Preview and disabled features have not passed the security, privacy, accessibility, or operational gates required for a managed government pilot. Online features send the data needed to fulfil a request to their configured service; review the deployment configuration before using them with sensitive material.
 
 ---
 
@@ -30,40 +32,42 @@ OS Browser is a standalone desktop browser built specifically for Ghana's public
 
 ### 🤖 Built-in AI Assistant
 - **6 AI models** — Llama 3.3 70B, DeepSeek R1, Mistral, Qwen 2.5, Gemma via Cloudflare Workers AI
-- **AI Sidebar** — Chat, summarize pages, translate to Twi, draft letters, compare options
-- **AskOzzy Integration** — One-click access to Ghana's sovereign AI platform
+- **AI Sidebar** — Optional online assistance for chat, summarization, and drafting
+- **AskOzzy Integration** — One-click access to the configured AskOzzy service
 - **Custom AI Agents** — Create specialized assistants with custom system prompts
-- **Offline queue** — AI requests queue when offline, process on reconnect
+- **Connectivity handling** — Availability and retention depend on the configured AI service
 
 ### 🛡️ Privacy & Security
-- **Local-first architecture** — All data stays on your device by default
-- **Encrypted database** — SQLite with encryption at rest
-- **Network-level ad blocking** — Blocks ads, trackers, and malware before they load
-- **Government domain whitelist** — Auto-whitelists *.gov.gh to prevent breakage
-- **Certificate handling** — Graceful handling of government site certificate issues
+- **Local browser state** — History, bookmarks, and settings are stored on the device; online features have separate data flows
+- **Local application database** — Current alpha storage is not encrypted at rest; do not store sensitive identity data
+- **Network-level content blocking** — Uses configured rules; it is not a substitute for endpoint protection
+- **Government portal shortcuts** — Convenience links, not proof that a destination is authentic or safe
+- **Certificate warnings remain authoritative** — Invalid certificates are blocked for every domain
 - **Download protection** — Warns on executable downloads, blocks insecure sources
-- **Privacy mode** — Zero-trace browsing with no history, no cache, no logs
+- **Private browsing** — Disabled in the internal alpha pending storage-isolation verification
 
 ### ⚡ Performance
 - **Tab suspension** — Inactive tabs auto-suspend after 5 minutes to save memory
 - **Max 10 concurrent tabs** — Prevents memory bloat on government PCs
-- **Page caching** — Previously visited pages available offline
+- **Offline page capture** — Disabled in the internal alpha pending end-to-end verification
 - **Delta auto-updates** — Small patches (~5-15MB) instead of full downloads
 
-### 🏛️ Enterprise Ready
+### 🏛️ Managed Deployment Target
 - **MSI installer** — Deploy via Group Policy across government networks
 - **Silent install** — `msiexec /i OS-Browser.msi /qn`
-- **Configurable defaults** — Pre-set privacy mode, portals, and sync settings
+- **Configurable defaults** — Pre-set portals and selected browser settings
 - **Bookmark import** — Import from Chrome, Edge, and Firefox
 
 ---
 
-## 🔒 Local-first by design
+Packaging support does not by itself make this build enterprise-ready. Policy enforcement, update rollback, support operations, privacy review, and security acceptance remain pilot gates.
 
-Your browsing life never leaves the machine. The only thing that crosses the wire is the AI prompt itself — answered by a stateless edge worker that keeps nothing.
+## 🔒 Local-first where verified
+
+Core browser state is designed to remain on the device. AI prompts, requested page context, messaging, and other online actions can cross the network to configured services. Do not assume data residency or zero retention without verifying the deployed service configuration.
 
 <div align="center">
-<img src="docs/assets/local-first.svg" alt="Local-first architecture — data stays on device, only prompts cross the wire to a stateless Cloudflare edge worker" width="100%" />
+<img src="docs/assets/local-first.svg" alt="Alpha data-flow diagram; online features send request data to configured services" width="100%" />
 </div>
 
 ---
@@ -74,7 +78,7 @@ Your browsing life never leaves the machine. The only thing that crosses the wir
 flowchart TB
     subgraph APP["🖥️ OS Browser — Electron"]
         subgraph MAIN["Main Process"]
-            DB[("SQLite DB<br/><i>encrypted at rest</i>")]
+            DB[("Local app data<br/><i>not encrypted in alpha</i>")]
             AD["🛡️ Ad Blocker"]
             TM["Tab Manager<br/><i>auto-suspend · max 10</i>"]
             PC["Page Cache"]
@@ -90,13 +94,13 @@ flowchart TB
         MAIN <-.->|"IPC Bridge<br/>(contextBridge)"| REN
     end
 
-    subgraph EDGE["☁️ Cloudflare Worker — stateless AI"]
-        W["Chat · Summarize<br/>Translate · Search<br/><i>no user data stored</i>"]
+    subgraph EDGE["☁️ Configured AI service"]
+        W["Chat · Summarize<br/>Draft · Search<br/><i>deployment policy applies</i>"]
         AI["⚡ Workers AI<br/>6 models w/ fallback"]
         W --> AI
     end
 
-    MAIN -->|"HTTPS — prompt only"| W
+    MAIN -->|"HTTPS — request data"| W
 
     style APP fill:#10130f,stroke:#006B3F,color:#e7eaf0
     style MAIN fill:#161a23,stroke:#4cc38a,color:#e7eaf0
@@ -110,10 +114,10 @@ flowchart TB
 
 | Layer | Technology |
 |-------|-----------|
-| Desktop Shell | Electron 33 (Chromium) |
+| Desktop Shell | Electron 43 (Chromium) |
 | Frontend | React 18, Tailwind CSS 3, Zustand 5 |
 | Backend AI | Cloudflare Workers AI (Hono) |
-| Database | SQLite (sql.js) |
+| Database | Local JSON store (internal alpha) |
 | Tab Rendering | WebContentsView |
 | Icons | Lucide React |
 | Build | Vite 6, esbuild, electron-builder |

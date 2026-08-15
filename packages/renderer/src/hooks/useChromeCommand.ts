@@ -88,7 +88,7 @@ export function useChromeCommand(callbacks: {
           break;
         }
         case 'new-private-window': {
-          (window as any).osBrowser?.newPrivateWindow?.();
+          // Disabled until storage isolation and deletion pass acceptance testing.
           break;
         }
         case 'close-window': {

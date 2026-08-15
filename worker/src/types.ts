@@ -4,7 +4,7 @@ export interface Env {
   PAGE_CACHE: KVNamespace;
   SESSIONS: KVNamespace;
   MESSAGES: KVNamespace;
-  DEVICE_REGISTRATION_SECRET: string;
+  FOOTBALL_API_KEY?: string;
   ENVIRONMENT: string;
   APP_NAME: string;
   DEFAULT_MODEL: string;

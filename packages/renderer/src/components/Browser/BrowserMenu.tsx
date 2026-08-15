@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  MoreVertical, Plus, Copy, Star, Clock, Download, Settings, Shield,
+  MoreVertical, Plus, Copy, Star, Clock, Download, Settings,
   Printer, ZoomIn, ZoomOut, Maximize, User, HelpCircle, Info,
-  Sparkles, MessageSquare, BarChart3, Globe, Trash2, Key,
+  Sparkles, MessageSquare, BarChart3, Globe, Trash2,
   ChevronRight, Search, Languages, FileText, LogIn, BookOpen, Columns, DollarSign,
-  AlignJustify, Camera, Building2, MessageCircle, Brain, Smartphone, WifiOff, AppWindow
+  AlignJustify, Camera, Building2, Brain, WifiOff, AppWindow
 } from 'lucide-react';
 import { useTabsStore } from '@/store/tabs';
 import { useSettingsStore } from '@/store/settings';
@@ -12,7 +12,6 @@ import { useSidebarStore } from '@/store/sidebar';
 import { useNavigationStore } from '@/store/navigation';
 import { useHistoryStore } from '@/store/history';
 import { useBookmarksStore } from '@/store/bookmarks';
-import { useOfflineStore } from '@/store/offline';
 
 interface BrowserMenuProps {
   onOpenHistory: () => void;
@@ -25,7 +24,6 @@ export function BrowserMenu({ onOpenHistory, onOpenBookmarks, onOpenSettings, on
   const [isOpen, setIsOpen] = useState(false);
   const [zoom, setZoom] = useState(100);
   const [pwaInstallable, setPwaInstallable] = useState<any>(null);
-  const [savedFeedback, setSavedFeedback] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { createTab, activeTabId } = useTabsStore();
   const { settings, updateSettings } = useSettingsStore();
@@ -138,9 +136,7 @@ export function BrowserMenu({ onOpenHistory, onOpenBookmarks, onOpenSettings, on
             <MenuItem icon={Copy} label="New window" shortcut="Ctrl+N" onClick={() => {
               window.osBrowser?.newWindow?.();
             }} />
-            <MenuItem icon={Shield} label="New private window" shortcut="Ctrl+Shift+N" onClick={() => {
-              window.osBrowser?.newPrivateWindow?.();
-            }} />
+
             <Separator />
 
             {/* User profile */}
@@ -181,37 +177,15 @@ export function BrowserMenu({ onOpenHistory, onOpenBookmarks, onOpenSettings, on
             <Separator />
 
             {/* Core browser features */}
-            <MenuItem icon={Key} label="Passwords and autofill" onClick={() => {
-              createTab('os-browser://passwords' as any);
-              close();
-            }} sub />
+
             <MenuItem icon={Clock} label="History" shortcut="Ctrl+H" onClick={onOpenHistory} />
             <MenuItem icon={Download} label="Downloads" shortcut="Ctrl+J" onClick={() => {
               createTab('os-browser://downloads' as any);
             }} />
             <MenuItem icon={Star} label="Bookmarks and lists" shortcut="Ctrl+B" onClick={() => createTab('os-browser://bookmarks' as any)} sub />
             <MenuItem icon={FileText} label="Documents" onClick={() => createTab('os-browser://documents' as any)} />
-            <MenuItem icon={Download} label={savedFeedback ? "\u2713 Saved!" : "Save Page Offline"} shortcut="Ctrl+Shift+S" onClick={() => {
-              const navUrl = useNavigationStore.getState().currentUrl;
-              if (!navUrl || navUrl.startsWith('os-browser://')) return;
-              const allTabs = useTabsStore.getState().tabs;
-              const curTab = allTabs.find(t => t.id === useTabsStore.getState().activeTabId);
-              const pageTitle = curTab?.title || navUrl;
-              const isGov = navUrl.includes('.gov.gh') || navUrl.includes('.edu.gh');
-              let favicon: string | undefined;
-              try { favicon = `${new URL(navUrl).origin}/favicon.ico`; } catch { /* ignore */ }
-              useOfflineStore.getState().savePage({
-                url: navUrl,
-                title: pageTitle,
-                category: isGov ? 'gov' : 'manual',
-                content: `<html><head><title>${pageTitle}</title></head><body><p>Saved from ${navUrl}</p></body></html>`,
-                favicon,
-              });
-              setSavedFeedback(true);
-              setTimeout(() => setSavedFeedback(false), 2000);
-            }} />
-            <MenuItem icon={WifiOff} label="Offline Library" onClick={() => {
-              createTab('os-browser://offline' as any);
+            <MenuItem icon={WifiOff} label="Offline help (page capture unavailable)" onClick={() => {
+              createTab('os-browser://help' as any);
             }} />
             {pwaInstallable && (
               <MenuItem icon={AppWindow} label={`Install ${pwaInstallable.shortName || pwaInstallable.name}...`} onClick={() => {
@@ -221,7 +195,7 @@ export function BrowserMenu({ onOpenHistory, onOpenBookmarks, onOpenSettings, on
             <Separator />
 
             {/* AI features */}
-            <MenuItem icon={MessageSquare} label="AI Assistant" shortcut="Ctrl+J" onClick={() => { close(); toggleSidebar(); }} />
+            <MenuItem icon={MessageSquare} label="AI Assistant" onClick={() => { close(); toggleSidebar(); }} />
             <MenuItem icon={Sparkles} label="AskOzzy" shortcut="Ctrl+Shift+O" onClick={() => { close(); openPanel('askozzy'); }} />
             <MenuItem icon={Columns} label="Split Screen" shortcut="Ctrl+Shift+S" onClick={() => {
               window.dispatchEvent(new CustomEvent('os-browser:split-screen'));
@@ -229,12 +203,7 @@ export function BrowserMenu({ onOpenHistory, onOpenBookmarks, onOpenSettings, on
             <MenuItem icon={DollarSign} label="GHS Currency & SSNIT Tools" onClick={() => {
               window.dispatchEvent(new CustomEvent('os-browser:currency-tools'));
             }} />
-            <MenuItem icon={Smartphone} label="Mobile Money" onClick={() => {
-              window.dispatchEvent(new CustomEvent('os-browser:mobile-money'));
-            }} />
-            <MenuItem icon={MessageCircle} label="Messages" shortcut="Ctrl+M" onClick={() => {
-              window.dispatchEvent(new CustomEvent('os-browser:messaging'));
-            }} />
+
             <MenuItem icon={Building2} label="Government Hub" onClick={() => {
               createTab('os-browser://gov' as any);
             }} />
@@ -284,7 +253,7 @@ export function BrowserMenu({ onOpenHistory, onOpenBookmarks, onOpenSettings, on
               // Ctrl+P is handled natively by Electron/Chromium
               window.print();
             }} />
-            <MenuItem icon={Languages} label="Translation" onClick={() => {
+            <MenuItem icon={Languages} label="Ghanaian Phrasebook (Preview)" onClick={() => {
               window.dispatchEvent(new CustomEvent('os-browser:translation-panel'));
             }} />
             <MenuItem icon={BookOpen} label="Twi Dictionary" onClick={() => {

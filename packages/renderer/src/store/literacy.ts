@@ -24,13 +24,13 @@ export interface PageAnalysis {
 const GOV_SITE_EXPLANATIONS: Record<string, { whatIs: string; isSafe: string; whatCanDo: string; badge: string }> = {
   'ghana.gov.gh': {
     whatIs: 'This is the official portal of the Government of Ghana. It provides access to all government services, information, and digital payments for citizens and civil servants.',
-    isSafe: 'This is a verified official government website. Your connection is secure and your data is protected by government cybersecurity protocols.',
+    isSafe: 'This URL matches a configured government-domain pattern. Verify the exact domain and certificate before entering sensitive data.',
     whatCanDo: 'You can access government services, make payments for permits and licenses, find ministry contacts, and read official announcements.',
     badge: 'Official Government Portal',
   },
   'gra.gov.gh': {
     whatIs: 'This is the Ghana Revenue Authority (GRA) website. It handles tax administration, customs operations, and revenue collection for the Government of Ghana.',
-    isSafe: 'This is a verified official government website operated by the Ghana Revenue Authority. Your tax information is handled securely.',
+    isSafe: 'This URL matches a configured government-domain pattern. Verify the exact domain and certificate before entering sensitive data.',
     whatCanDo: 'You can file tax returns, check your TIN status, make tax payments, access taxpayer services, and download tax forms.',
     badge: 'Ghana Revenue Authority',
   },
@@ -42,13 +42,13 @@ const GOV_SITE_EXPLANATIONS: Record<string, { whatIs: string; isSafe: string; wh
   },
   'nhis.gov.gh': {
     whatIs: 'This is the National Health Insurance Scheme (NHIS) website. It provides health insurance coverage to residents of Ghana.',
-    isSafe: 'This is a verified official government health website. Your health insurance data is protected.',
+    isSafe: 'This URL matches a configured government-domain pattern. Verify the exact domain and certificate before entering sensitive data.',
     whatCanDo: 'You can register for NHIS, renew your membership, check your status, find accredited health facilities, and make premium payments.',
     badge: 'National Health Insurance Scheme',
   },
   'cagd.gov.gh': {
     whatIs: 'This is the Controller and Accountant General\'s Department (CAGD) website. It manages government payroll, accounting, and financial reporting.',
-    isSafe: 'This is a verified official government financial website. Payroll and accounting data is handled securely.',
+    isSafe: 'This URL matches a configured government-domain pattern. Verify the exact domain and certificate before entering sensitive data.',
     whatCanDo: 'You can access payslip information, check salary details, view financial reports, and access government accounting services.',
     badge: 'Controller & Accountant General\'s Department',
   },

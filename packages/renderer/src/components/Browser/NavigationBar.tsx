@@ -593,11 +593,7 @@ export function NavigationBar({ onOpenHistory, onOpenBookmarks, onOpenSettings, 
                             <span className="text-[15px] w-5 text-center">👤</span>
                             <span className="text-[13px]" style={{ color: 'var(--color-accent)' }}>Add a profile</span>
                           </button>
-                          <button onClick={() => { closeDropdown(); window.osBrowser?.newPrivateWindow?.(); }}
-                            className="w-full flex items-center gap-3 px-5 py-2.5 text-left hover:bg-surface-2 transition-colors">
-                            <span className="text-[15px] w-5 text-center">🕵️</span>
-                            <span className="text-[13px] text-text-primary">Open Guest profile</span>
-                          </button>
+
                         </div>
                       </>
                     )}

@@ -8,14 +8,14 @@
     "dev": "esbuild src/main.ts --bundle --platform=node --outdir=dist --external:electron --external:@ghostery/adblocker-electron --external:@ghostery/adblocker-electron-preload --external:@ghostery/adblocker --external:cross-fetch --watch"
   },
   "dependencies": {
-    "@os-browser/shared": "*",
     "@ghostery/adblocker-electron": "*",
     "@ghostery/adblocker-electron-preload": "*",
+    "@os-browser/shared": "*",
     "cross-fetch": "*",
-    "electron-updater": "^6.3.0"
+    "electron-updater": "^6.8.9"
   },
   "devDependencies": {
-    "esbuild": "^0.24.0",
+    "esbuild": "^0.28.2",
     "typescript": "^5.6.0"
   }
 }

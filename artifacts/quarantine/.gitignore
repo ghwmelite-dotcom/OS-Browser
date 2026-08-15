@@ -1,0 +1,7 @@
+# Retain quarantine manifests/docs, never commit stale executable evidence.
+**/*.apk
+**/*.asar
+**/*.exe
+**/*.hbc
+**/*.map
+**/*.msi

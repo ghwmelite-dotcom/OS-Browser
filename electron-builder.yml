@@ -23,8 +23,6 @@ files:
   - "!**/README*"
   - "!**/CHANGELOG*"
   - "!**/HISTORY*"
-  - "!**/LICENSE*"
-  - "!**/LICENCE*"
   - "!**/.eslintrc*"
   - "!**/.prettierrc*"
   - "!**/test/**"
@@ -52,11 +50,13 @@ files:
   - "!**/pnpm-lock.yaml"
 asar: true
 compression: maximum
+forceCodeSigning: true
 electronLanguages:
   - en-US
   - en-GB
 afterPack: ./scripts/afterPack.js
 win:
+  verifyUpdateCodeSignature: true
   target:
     - target: nsis
       arch: [x64]

@@ -295,6 +295,24 @@ app.whenReady().then(async () => {
     console.error('[AdBlock] Initialization failed, browser starting without ad blocking:', err);
   }
 
+  // Preserve each site's COOP/COEP response headers. Authentication flows that
+  // require popup integration must use a scoped, origin-aware implementation.
+
+  // Deny web permissions until an origin-aware user-consent broker is present.
+  session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
+    console.warn(`[Permissions] Denied request for ${permission}`);
+    callback(false);
+  });
+
+  session.defaultSession.setPermissionCheckHandler(() => false);
+
+  // ── Screen Capture support ──────────────────────────────────────────
+  // Use the operating-system picker where Electron supports it. Never select
+  // a screen or window automatically when the picker is unavailable.
+  session.defaultSession.setDisplayMediaRequestHandler((_request, callback) => {
+    callback({});
+  }, { useSystemPicker: true });
+
   createWindow();
 
   // If the app was opened via a protocol URL, load it once the window is ready
@@ -342,78 +360,6 @@ app.whenReady().then(async () => {
   } catch (err) {
     console.error('[Privacy] Referrer policy setup failed:', err);
   }
-
-  // ── Cross-Origin-Opener-Policy relaxation for OAuth popups ──────────
-  // COOP headers block popup ↔ opener communication (window.closed, postMessage)
-  // which breaks Google Sign-In, Microsoft login, and other OAuth flows.
-  // Strip COOP (and COEP which can also block cross-origin auth) from responses.
-  try {
-    session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
-      const headers = details.responseHeaders || {};
-      // Remove all case variations of COOP/COEP headers
-      // Electron may return headers in various casings
-      const keysToRemove = Object.keys(headers).filter(k => {
-        const lower = k.toLowerCase();
-        return lower === 'cross-origin-opener-policy' ||
-               lower === 'cross-origin-opener-policy-report-only' ||
-               lower === 'cross-origin-embedder-policy' ||
-               lower === 'cross-origin-embedder-policy-report-only';
-      });
-      for (const key of keysToRemove) {
-        delete headers[key];
-      }
-      callback({ responseHeaders: headers });
-    });
-  } catch (err) {
-    console.error('[Auth] COOP relaxation setup failed:', err);
-  }
-
-  // ── Permission Handlers (OAuth FedCM, media, notifications, etc.) ──
-  // Grant permissions that web pages need for login flows and media access.
-  // Electron blocks FedCM (identity-credentials-get) by default which breaks
-  // Google Sign-In on sites like claude.ai. We allow it here.
-  session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
-    const ALLOWED_PERMISSIONS = [
-      'media',              // Camera/microphone
-      'notifications',      // Desktop notifications
-      'clipboard-read',     // Clipboard access
-      'clipboard-sanitized-write',
-      'fullscreen',         // Fullscreen API
-      'pointerLock',        // Pointer lock for games
-      'idle-detection',     // Idle detection API
-      'identity-credentials-get', // FedCM — Google Sign-In, Microsoft login, etc.
-      'window-management',  // Window placement API (PiP windows)
-      'storage-access',     // Storage Access API — cross-site cookie access (YouTube, Google)
-      'top-level-storage-access', // Top-level storage access (YouTube RotateCookies)
-    ];
-    if (ALLOWED_PERMISSIONS.includes(permission)) {
-      callback(true);
-    } else {
-      callback(false);
-    }
-  });
-
-  session.defaultSession.setPermissionCheckHandler((_webContents, permission) => {
-    const ALLOWED_PERMISSIONS = [
-      'media', 'notifications', 'clipboard-read', 'clipboard-sanitized-write',
-      'fullscreen', 'pointerLock', 'idle-detection', 'identity-credentials-get',
-      'window-management', 'storage-access', 'top-level-storage-access',
-    ];
-    return ALLOWED_PERMISSIONS.includes(permission);
-  });
-
-  // ── Screen Capture support ──────────────────────────────────────────
-  // Grant display media permission so the renderer can use getUserMedia
-  // with a desktopCapturer source ID (sandbox blocks getDisplayMedia directly)
-  session.defaultSession.setDisplayMediaRequestHandler((_request, callback) => {
-    desktopCapturer.getSources({ types: ['screen', 'window'] }).then((sources) => {
-      if (sources.length > 0) {
-        callback({ video: sources[0] });
-      } else {
-        callback({});
-      }
-    });
-  }, { useSystemPicker: true });
 
   // IPC handler to get available capture sources for a picker UI
   try {

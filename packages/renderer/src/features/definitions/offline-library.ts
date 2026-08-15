@@ -2,31 +2,15 @@ import React from 'react';
 import { WifiOff, Download, ExternalLink, Save, ListChecks, Trash2, ChevronRight } from 'lucide-react';
 import { FeatureRegistry, SidebarPanelProps } from '../registry';
 import { useTabsStore } from '@/store/tabs';
-import { useNavigationStore } from '@/store/navigation';
-import { useOfflineStore } from '@/store/offline';
 
 const openOfflineLibrary = () => useTabsStore.getState().createTab('os-browser://offline');
 
 const savePageOffline = () => {
-  const url = useNavigationStore.getState().currentUrl;
-  if (!url || url.startsWith('os-browser://')) return;
-  const tabs = useTabsStore.getState().tabs;
-  const activeTab = tabs.find(t => t.id === useTabsStore.getState().activeTabId);
-  const title = activeTab?.title || url;
-  const isGov = url.includes('.gov.gh') || url.includes('.edu.gh');
-  let favicon: string | undefined;
-  try { favicon = `${new URL(url).origin}/favicon.ico`; } catch { /* ignore */ }
-  useOfflineStore.getState().savePage({
-    url,
-    title,
-    category: isGov ? 'gov' : 'manual',
-    content: `<html><head><title>${title}</title></head><body><p>Saved from ${url}</p></body></html>`,
-    favicon,
-  });
+  window.alert('Offline page capture is unavailable in the internal alpha.');
 };
 
 const OFFLINE_ACTIONS = [
-  { label: 'Save Current Page', desc: 'Download this page for offline access', icon: Save, action: savePageOffline },
+  { label: 'Page Capture Unavailable', desc: 'Disabled pending end-to-end verification', icon: Save, action: savePageOffline },
   { label: 'View Form Queue', desc: 'Forms waiting to be submitted when online', icon: ListChecks, action: openOfflineLibrary },
   { label: 'Manage Saved Pages', desc: 'Browse and manage offline content', icon: WifiOff, action: openOfflineLibrary },
 ];
@@ -76,7 +60,7 @@ const OfflineLibraryPanel: React.FC<SidebarPanelProps> = ({ width, stripColor, o
     // Description
     React.createElement('div', {
       style: { padding: '12px 16px', fontSize: '12px', color: 'var(--color-text-muted)' },
-    }, 'Save pages and forms for offline access — perfect for low-connectivity areas.'),
+    }, 'Preview library. Full-page capture and automatic form submission are not available in this alpha.'),
 
     // Actions
     React.createElement('div', {
@@ -161,12 +145,12 @@ const OfflineLibraryPanel: React.FC<SidebarPanelProps> = ({ width, stripColor, o
 const offlineLibraryFeature = {
   id: 'offline-library',
   name: 'Offline Library',
-  description: 'Save pages, forms, and documents for offline access — perfect for low-connectivity areas.',
+  description: 'Preview only. Full-page capture and automatic form submission are not verified.',
   stripColor: '#1D9E75',
   icon: WifiOff,
   category: 'productivity' as const,
   internalPageUrl: 'os-browser://offline',
-  defaultEnabled: true,
+  defaultEnabled: false,
   surfaces: {
     sidebar: {
       panelComponent: OfflineLibraryPanel,
@@ -175,15 +159,15 @@ const offlineLibraryFeature = {
     },
     toolbar: {
       icon: Download,
-      label: 'Save Page Offline',
+      label: 'Offline Capture Unavailable',
       order: 2,
       onClick: () => savePageOffline(),
     },
     commandBar: [
       {
         id: 'offline-library:save-page',
-        label: 'Save this page offline',
-        description: 'Download the current page for offline access',
+        label: 'Offline page capture unavailable',
+        description: 'Disabled in the internal alpha pending verification',
         keywords: ['save', 'offline', 'page', 'download', 'cache', 'store'],
         action: () => savePageOffline(),
         shortcut: 'Ctrl+Shift+S',

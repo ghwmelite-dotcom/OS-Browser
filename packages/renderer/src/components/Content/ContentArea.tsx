@@ -10,10 +10,8 @@ import { BookmarksPage } from './BookmarksPage';
 import { DataDashboard } from '../DataSaver/DataDashboard';
 import { DocumentsPage } from './DocumentsPage';
 import { GovHubPage } from './GovHubPage';
-import { OfflinePage } from './OfflinePage';
 import { FeatureDirectoryPage } from './FeatureDirectoryPage';
 import { GameCenterPage } from './GameCenterPage';
-import { PasswordManager } from '../Panels/PasswordManager';
 
 // Detect if we're in a private window
 const isPrivateWindow = new URLSearchParams(window.location.search).get('private') === 'true';
@@ -90,9 +88,9 @@ export function ContentArea() {
     return <GovHubPage />;
   }
 
-  // Offline Library
+  // Offline page capture is disabled in the internal alpha.
   if (tabUrl === 'os-browser://offline') {
-    return <OfflinePage />;
+    return <HelpPage />;
   }
 
   // Feature Directory
@@ -100,9 +98,9 @@ export function ContentArea() {
     return <FeatureDirectoryPage />;
   }
 
-  // Password Manager
+  // Sensitive credential storage is disabled in the internal alpha.
   if (tabUrl === 'os-browser://passwords') {
-    return <PasswordManager />;
+    return <HelpPage />;
   }
 
   // GovPlay Game Center
