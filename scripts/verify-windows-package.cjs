@@ -20,6 +20,14 @@ function quotePowerShell(value) {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
+function normalizeSubject(value) {
+  return value.trim().replace(/\s+/g, ' ').toUpperCase();
+}
+
+function normalizeThumbprint(value) {
+  return value.replace(/[^a-f0-9]/gi, '').toUpperCase();
+}
+
 function authenticodeStatus(filePath) {
   const literalPath = quotePowerShell(filePath);
   const command = [
@@ -30,6 +38,8 @@ function authenticodeStatus(filePath) {
     '  Status = $signature.Status.ToString()',
     "  Subject = if ($signature.SignerCertificate) { $signature.SignerCertificate.Subject } else { '' }",
     "  Thumbprint = if ($signature.SignerCertificate) { $signature.SignerCertificate.Thumbprint } else { '' }",
+    "  TimestampSubject = if ($signature.TimeStamperCertificate) { $signature.TimeStamperCertificate.Subject } else { '' }",
+    "  TimestampThumbprint = if ($signature.TimeStamperCertificate) { $signature.TimeStamperCertificate.Thumbprint } else { '' }",
     '} | ConvertTo-Json -Compress',
   ].join('\n');
 
@@ -54,6 +64,18 @@ function authenticodeStatus(filePath) {
 if (process.platform !== 'win32') {
   fail('Authenticode verification must run on Windows.');
 } else {
+  const expectedSignerSubject = normalizeSubject(process.env.EXPECTED_WINDOWS_SIGNER_SUBJECT || '');
+  const expectedSignerThumbprint = normalizeThumbprint(process.env.EXPECTED_WINDOWS_SIGNER_THUMBPRINT || '');
+
+  if (!expectedSignerSubject) {
+    fail('Expected signer subject is required in EXPECTED_WINDOWS_SIGNER_SUBJECT.');
+  }
+  if (!expectedSignerThumbprint) {
+    fail('Expected signer thumbprint is required in EXPECTED_WINDOWS_SIGNER_THUMBPRINT.');
+  } else if (!/^[A-F0-9]{40}$/.test(expectedSignerThumbprint)) {
+    fail('Expected signer thumbprint must be a 40-character certificate thumbprint.');
+  }
+
   const outDir = path.resolve(process.argv[2] || 'out');
   const unpackedDir = path.join(outDir, 'win-unpacked');
   const notices = [
@@ -84,11 +106,32 @@ if (process.platform !== 'win32') {
   for (const target of [...installers, ...applications]) {
     try {
       const signature = authenticodeStatus(target);
-      if (signature.Status !== 'Valid' || !signature.Subject || !signature.Thumbprint) {
-        fail(`Invalid Authenticode signature for ${target}: status=${signature.Status}, subject=${signature.Subject || 'none'}`);
-      } else {
-        console.log(`[package-verification] Signature OK: ${path.basename(target)} | ${signature.Subject} | ${signature.Thumbprint}`);
+      const actualSubject = normalizeSubject(signature.Subject || '');
+      const actualThumbprint = normalizeThumbprint(signature.Thumbprint || '');
+      const timestampThumbprint = normalizeThumbprint(signature.TimestampThumbprint || '');
+      const failures = [];
+
+      if (signature.Status !== 'Valid') {
+        failures.push(`status=${signature.Status}`);
       }
+      if (!actualSubject || actualSubject !== expectedSignerSubject) {
+        failures.push('publisher subject does not match the approved value');
+      }
+      if (!actualThumbprint || actualThumbprint !== expectedSignerThumbprint) {
+        failures.push('publisher thumbprint does not match the approved value');
+      }
+      if (!signature.TimestampSubject || !timestampThumbprint) {
+        failures.push('trusted timestamp certificate is missing');
+      }
+
+      if (failures.length > 0) {
+        fail(`Invalid Authenticode signature for ${target}: ${failures.join('; ')}`);
+        continue;
+      }
+
+      console.log(
+        `[package-verification] Signature OK: ${path.basename(target)} | ${signature.Subject} | ${signature.Thumbprint} | timestamp ${timestampThumbprint}`,
+      );
     } catch (error) {
       fail(`${target}: ${error instanceof Error ? error.message : String(error)}`);
     }
