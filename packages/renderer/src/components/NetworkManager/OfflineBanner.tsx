@@ -19,14 +19,14 @@ export function OfflineBanner() {
     >
       <WifiOff size={14} style={{ color: '#CE1126' }} />
       <span className="text-[12px] text-text-primary flex-1">
-        You're offline. Showing cached content where available.
+        You're offline. Online services and uncached pages may be unavailable.
       </span>
       <button
         onClick={() => createTab('os-browser://help')}
         className="text-[11px] font-medium flex items-center gap-1 hover:underline"
         style={{ color: 'var(--color-accent)' }}
       >
-        <BookOpen size={11} /> Open Offline Library
+        <BookOpen size={11} /> Connection help
       </button>
     </div>
   );

@@ -24,6 +24,7 @@ function isAllowedUrl(url: string): boolean {
 
 // Track which tabs have already had PWA detection run (once per page load)
 const pwaDetectedTabs = new Set<string>();
+const INTERACTION_VAULT_ENABLED = false;
 
 // ── Multi-step login support ──────────────────────────────────────────
 // Stores the username from step 1 (email page) so it can be paired with
@@ -649,43 +650,10 @@ export function registerTabHandlers(mainWindow: BrowserWindow): void {
   // ── Password autofill handler ─────────────────────────────────────
   // Called from the renderer when a saved credential exists for the current domain.
   // Injects username + password into the page's login form fields.
-  ipcMain.handle('password:autofill', async (_e, tabId: string, username: string, password: string) => {
-    const view = getTabView(tabId);
-    if (!view) return;
-    const safeUsername = JSON.stringify(username);
-    const safePassword = JSON.stringify(password);
-    try {
-      await view.webContents.executeJavaScript(`
-        (function() {
-          var username = ${safeUsername};
-          var password = ${safePassword};
-          var inputs = document.querySelectorAll('input');
-          for (var i = 0; i < inputs.length; i++) {
-            var input = inputs[i];
-            var type = (input.type || '').toLowerCase();
-            var name = (input.name || '').toLowerCase();
-            var id = (input.id || '').toLowerCase();
-            var autocomplete = (input.autocomplete || '').toLowerCase();
-
-            if (type === 'password') {
-              input.value = password;
-              input.dispatchEvent(new Event('input', { bubbles: true }));
-              input.dispatchEvent(new Event('change', { bubbles: true }));
-            } else if (
-              (type === 'email' || type === 'text' || type === 'tel') &&
-              (name.match(/user|email|login|account|name|phone|mobile/) ||
-               id.match(/user|email|login|account|name|phone|mobile/) ||
-               autocomplete.match(/username|email/))
-            ) {
-              input.value = username;
-              input.dispatchEvent(new Event('input', { bubbles: true }));
-              input.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-          }
-        })()
-      `);
-    } catch {}
-  });
+  ipcMain.handle('password:autofill', () => ({
+    success: false,
+    error: 'Password storage and autofill are disabled in the internal alpha',
+  }));
 
   // PWA install handler — opens a standalone BrowserWindow for the PWA
   ipcMain.handle('pwa:install', async (_event, data: { name: string; startUrl: string; iconUrl: string }) => {
@@ -1395,10 +1363,9 @@ function setupViewEvents(view: WebContentsView, tabId: string, mainWindow: Brows
       sendCmd('new-window');
       return;
     }
-    // Ctrl+Shift+N — New private window
+    // Ctrl+Shift+N is reserved while private-session isolation is unverified.
     if (ctrl && input.shift && key === 'n') {
       event.preventDefault();
-      sendCmd('new-private-window');
       return;
     }
     // Ctrl+Shift+W — Close window
@@ -1686,10 +1653,8 @@ function setupViewEvents(view: WebContentsView, tabId: string, mainWindow: Brows
     } catch { /* USSD detection injection failed — non-critical */ }
 
     // ── Password Form Detection ──────────────────────────────────────
-    // Detects login form submissions and stores credentials.
-    // Covers: form submit, button click, Enter key, AND AJAX/SPA logins.
-    // Uses IPC message for immediate notification (no navigation required).
-    try {
+    // Disabled until OS-bound storage and deletion controls pass acceptance.
+    if (false) try {
       wc.executeJavaScript(`
         (function() {
           if (window.__osBrowserPasswordDetector) return;
@@ -1936,7 +1901,7 @@ function setupViewEvents(view: WebContentsView, tabId: string, mainWindow: Brows
   wc.on('did-finish-load', async () => {
     if (wc.isDestroyed() || mainWindow.isDestroyed()) return;
     const pageUrl = wc.getURL();
-    if (!pageUrl || !isGovCaptureDomain(pageUrl)) return;
+    if (!INTERACTION_VAULT_ENABLED || !pageUrl || !isGovCaptureDomain(pageUrl)) return;
 
     try {
       // Inject form detection script
@@ -2002,7 +1967,7 @@ function setupViewEvents(view: WebContentsView, tabId: string, mainWindow: Brows
     if (!isMainFrame || wc.isDestroyed() || mainWindow.isDestroyed()) return;
     try {
       const previousUrl = wc.getURL();
-      if (previousUrl && isGovCaptureDomain(previousUrl)) {
+      if (INTERACTION_VAULT_ENABLED && previousUrl && isGovCaptureDomain(previousUrl)) {
         // Auto-capture the page before navigating away (post-submit)
         captureCurrentPage(wc, {
           url: previousUrl,

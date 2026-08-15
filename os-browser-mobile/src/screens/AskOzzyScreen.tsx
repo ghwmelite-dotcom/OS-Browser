@@ -29,34 +29,10 @@ interface AskOzzyScreenProps {
 }
 
 const WORKER_URL = 'https://os-browser-worker.ghwmelite.workers.dev';
-const DEVICE_SECRET = 'os-mini-device-reg-2026';
-
-// Device token management — register once, reuse for all AI requests
-let cachedDeviceToken: string | null = null;
+const AI_DEVICE_ENROLLMENT_CONFIGURED = false;
 
 async function getDeviceToken(): Promise<string> {
-  if (cachedDeviceToken) return cachedDeviceToken;
-
-  // Try to load from AsyncStorage
-  const AsyncStorage = require('@react-native-async-storage/async-storage').default;
-  const stored = await AsyncStorage.getItem('@device_token');
-  if (stored) {
-    cachedDeviceToken = stored;
-    return stored;
-  }
-
-  // Register new device
-  const res = await fetch(`${WORKER_URL}/api/v1/register-device`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ app_version: '1.0.0', secret: DEVICE_SECRET }),
-  });
-
-  if (!res.ok) throw new Error('Device registration failed');
-  const data = await res.json() as any;
-  cachedDeviceToken = data.device_token;
-  await AsyncStorage.setItem('@device_token', data.device_token);
-  return data.device_token;
+  throw new Error('Device enrollment is not configured');
 }
 
 /* ------------------------------------------------------------------ */
@@ -82,6 +58,16 @@ export default function AskOzzyScreen({ isDark }: AskOzzyScreenProps) {
   const handleSend = useCallback(async () => {
     const trimmed = inputText.trim();
     if (!trimmed || isThinking) return;
+
+    if (!AI_DEVICE_ENROLLMENT_CONFIGURED) {
+      setInputText('');
+      setMessages((prev) => [...prev, {
+        id: `${Date.now()}-unavailable`,
+        role: 'assistant',
+        text: 'AskOzzy is temporarily unavailable while secure device enrollment is being configured.',
+      }]);
+      return;
+    }
 
     const userMsg: Message = {
       id: `${Date.now()}-user`,
@@ -121,9 +107,7 @@ export default function AskOzzyScreen({ isDark }: AskOzzyScreenProps) {
 
       if (!response.ok) {
         if (response.status === 401) {
-          cachedDeviceToken = null;
-          const AsyncStorage = require('@react-native-async-storage/async-storage').default;
-          await AsyncStorage.removeItem('@device_token');
+          // Never mint or recover a device token after rejection.
         }
         throw new Error(`HTTP ${response.status}`);
       }

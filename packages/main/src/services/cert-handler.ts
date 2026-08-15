@@ -26,43 +26,21 @@ function logCertEvent(level: 'WARN' | 'BLOCK', hostname: string, error: string, 
 }
 
 export function initCertHandler(mainWindow: BrowserWindow): void {
-  app.on('certificate-error', (event, webContents, url, error, certificate, callback) => {
+  app.on('certificate-error', (event, _webContents, url, error, certificate, callback) => {
     try {
       const hostname = new URL(url).hostname;
-
-      // Allow *.gov.gh and *.mil.gh domains with cert issues
-      // These government sites sometimes have certificate problems
-      if (hostname.endsWith('.gov.gh') || hostname.endsWith('.mil.gh') || hostname.endsWith('.edu.gh')) {
-        event.preventDefault();
-        callback(true); // Allow despite cert error
-
-        // Log the allowed cert error for security audit
-        logCertEvent('WARN', hostname, error.toString(), certificate.issuerName);
-
-        // Warn renderer about the cert issue
-        mainWindow.webContents.send('cert:warning', {
+      event.preventDefault();
+      logCertEvent('BLOCK', hostname, error.toString(), certificate.issuerName);
+      callback(false);
+      if (!mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
+        mainWindow.webContents.send('cert:error', {
           url,
           hostname,
           error: error.toString(),
-          certificate: {
-            issuer: certificate.issuerName,
-            subject: certificate.subjectName,
-            validStart: certificate.validStart,
-            validExpiry: certificate.validExpiry,
-          },
         });
-        return;
       }
-
-      // For all other domains, block, log, and notify
-      logCertEvent('BLOCK', hostname, error.toString(), certificate.issuerName);
-      callback(false);
-      mainWindow.webContents.send('cert:error', {
-        url,
-        hostname,
-        error: error.toString(),
-      });
     } catch {
+      event.preventDefault();
       callback(false);
     }
   });

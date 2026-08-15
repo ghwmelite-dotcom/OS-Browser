@@ -1,0 +1,50 @@
+name: Mobile CI and dependency risk gate
+
+on:
+  push:
+    paths:
+      - 'os-browser-mobile/**'
+      - '.github/workflows/mobile-ci.yml'
+      - 'docs/production-readiness/MOBILE-RISK-REGISTER.md'
+  pull_request:
+    paths:
+      - 'os-browser-mobile/**'
+      - '.github/workflows/mobile-ci.yml'
+      - 'docs/production-readiness/MOBILE-RISK-REGISTER.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: os-browser-mobile
+
+jobs:
+  mobile-quality:
+    name: Install, typecheck, validate Expo and audit
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: os-browser-mobile/package-lock.json
+      - name: Clean install
+        run: npm ci
+      - name: Run strict TypeScript check
+        run: npm run typecheck
+      - name: Verify Expo SDK compatibility
+        run: npm run expo:check
+      - name: Validate dependency tree
+        run: npm run deps:validate
+      - name: Enforce reviewed audit ceiling
+        run: npm run audit:ci

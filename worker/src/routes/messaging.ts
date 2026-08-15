@@ -9,6 +9,13 @@ type Variables = { deviceId: string };
 
 export const messagingRoutes = new Hono<{ Bindings: Env; Variables: Variables }>();
 
+// Legacy sessions were rooted in a self-asserted .gov.gh address. Quarantine
+// the complete API until an authoritative identity provider is integrated.
+messagingRoutes.use('*', async (c) => c.json({
+  error: 'Legacy messaging identity is not configured',
+  code: 'MESSAGING_IDENTITY_NOT_CONFIGURED',
+}, 503));
+
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
 const GOV_EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@.+\.gov\.gh$/i;

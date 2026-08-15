@@ -12,7 +12,7 @@ export function AskOzzyPanel() {
         <div className="flex items-center gap-2">
           <Sparkles size={16} className="text-ghana-gold" />
           <span className="text-md font-medium text-text-primary">AskOzzy</span>
-          <span className="text-xs text-text-muted">Ghana's Sovereign AI</span>
+          <span className="text-xs text-text-muted">Configured AI preview</span>
         </div>
         <button onClick={closePanel} className="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-2 focus:outline-none focus:ring-2 focus:ring-ghana-gold" aria-label="Close">
           <X size={16} className="text-text-muted" />
@@ -27,8 +27,8 @@ export function AskOzzyPanel() {
 
         <h3 className="text-lg font-medium text-text-primary mb-2">Connect AskOzzy</h3>
         <p className="text-sm text-text-secondary mb-6 leading-relaxed">
-          AskOzzy is Ghana's sovereign AI platform for deep research, data analysis, and document drafting.
-          Connect your account for enhanced AI capabilities.
+          AskOzzy is a configured online AI preview. Requests are sent to its deployed service.
+          Device enrollment is disabled until authoritative identity and data policies are verified.
         </p>
 
         <a

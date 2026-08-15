@@ -344,10 +344,20 @@ export async function fetchMessages(
     if (!res.ok) return [];
 
     const data = await res.json();
-    const events = data.chunk || [];
+    const events: unknown[] = Array.isArray(data.chunk) ? data.chunk : [];
 
     // Resolve display names for all senders
-    const senderIds = [...new Set(events.map((e: any) => e.sender).filter(Boolean))];
+    const senderIds = [
+      ...new Set(
+        events
+          .map((event: unknown) =>
+            typeof event === 'object' && event !== null && 'sender' in event
+              ? (event as { sender?: unknown }).sender
+              : undefined,
+          )
+          .filter((sender): sender is string => typeof sender === 'string' && sender.length > 0),
+      ),
+    ];
     await resolveDisplayNames(creds.homeserverUrl, token, senderIds);
 
     return events

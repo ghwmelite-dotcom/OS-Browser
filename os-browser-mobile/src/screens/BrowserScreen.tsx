@@ -118,7 +118,7 @@ export function BrowserScreen() {
   const removeBookmark = useBrowserStore((s) => s.removeBookmark);
   const isBookmarked = useBrowserStore((s) => s.isBookmarked);
   const bookmarks = useBrowserStore((s) => s.bookmarks);
-  const addToast = useNotificationStore((s) => s.addToast);
+  const addToast = useNotificationStore((s) => s.showToast);
 
   const activeTab = useMemo(() => tabs.find((t) => t.id === activeTabId), [tabs, activeTabId]);
   const activeTabBookmarked = useMemo(

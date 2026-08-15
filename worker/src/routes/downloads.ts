@@ -88,7 +88,7 @@ downloadRoutes.get('/recent', async (c) => {
 
 // POST /api/v1/downloads/event — log a download event with metadata
 downloadRoutes.post('/event', async (c) => {
-  const body = await c.req.json<{ platform?: string }>().catch(() => ({}));
+  const body = await c.req.json<{ platform?: string }>().catch((): { platform?: string } => ({}));
   const raw = await c.env.MESSAGES.get('download_count');
   const currentCount = parseInt(raw || '0', 10);
   const newCount = currentCount + 1;
@@ -146,17 +146,11 @@ downloadRoutes.get('/milestones', async (c) => {
 });
 
 // POST /api/v1/downloads/reset — reset counter to 0 (admin only, for pre-launch cleanup)
-downloadRoutes.post('/reset', async (c) => {
-  const authHeader = c.req.header('Authorization');
-  if (!authHeader || authHeader !== `Bearer ${c.env.DEVICE_REGISTRATION_SECRET}`) {
-    return c.json({ error: 'Unauthorized' }, 401);
-  }
-
-  await c.env.MESSAGES.put('download_count', '0');
-  await c.env.MESSAGES.put('download_recent', JSON.stringify([]));
-  // Clear milestone records
-  for (const m of MILESTONES) {
-    await c.env.MESSAGES.delete(`milestone:${m}`);
-  }
-  return c.json({ success: true, count: 0, message: 'Counter reset to 0 for official launch' });
+downloadRoutes.post('/reset', (c) => {
+  // The former endpoint reused a client enrollment secret as an admin credential.
+  // Keep this destructive operation unavailable until separate audited admin auth exists.
+  return c.json({
+    error: 'Download counter reset is disabled',
+    code: 'ADMIN_RESET_DISABLED',
+  }, 503);
 });

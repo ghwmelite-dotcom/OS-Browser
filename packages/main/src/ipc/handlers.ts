@@ -19,7 +19,6 @@ import { registerBookmarkImportHandlers, registerBookmarkExportHandler } from '.
 import { getDatabase } from '../db/database';
 import { initDataTracker } from '../services/data-tracker';
 import { initPowerMonitor } from '../services/power-monitor';
-import { registerVaultHandlers } from './vault';
 import { registerRecordingHandlers } from './recordings';
 import { registerChangeDetectorHandlers } from './change-detector';
 import { initChangeDetector } from '../services/change-detector';
@@ -156,32 +155,9 @@ export function registerAllHandlers(mainWindow: BrowserWindow): void {
     }
   });
 
-  // New private window — separate session, dark mode, no cache
+  // Private browsing remains disabled until per-window tab/session ownership is verified.
   ipcMain.handle('window:new-private', () => {
-    const path = require('path');
-    const { screen } = require('electron');
-    const { width: sw, height: sh } = screen.getPrimaryDisplay().workAreaSize;
-    const w = Math.max(1024, Math.round(sw * 0.8));
-    const h = Math.max(600, Math.round(sh * 0.8));
-    const privWin = new BrowserWindow({
-      width: w, height: h, minWidth: 800, minHeight: 500,
-      x: Math.round((sw - w) / 2) + 50, y: Math.round((sh - h) / 2) + 50,
-      frame: false, titleBarStyle: 'hidden', backgroundColor: '#0f1117',
-      webPreferences: {
-        preload: path.join(__dirname, '..', '..', 'preload', 'dist', 'index.js'),
-        contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false,
-        // Private session — completely separate cookies, cache, storage
-        partition: 'private-' + Date.now(),
-      },
-    });
-    if (app.isPackaged) {
-      privWin.loadFile(
-        path.join(__dirname, '..', '..', 'renderer', 'dist', 'index.html'),
-        { query: { private: 'true' } }
-      );
-    } else {
-      privWin.loadURL('http://localhost:5173?private=true');
-    }
+    return { success: false, error: 'Private browsing is disabled pending isolation verification' };
   });
 
   // Hide/show WebContentsViews (needed when dropdowns/menus open over the page)
@@ -676,7 +652,6 @@ export function registerAllHandlers(mainWindow: BrowserWindow): void {
   initPowerMonitor(mainWindow);
 
   // Interaction Vault — proof of interaction capture system
-  registerVaultHandlers(mainWindow);
 
   // Screen recordings — save to profile directory
   registerRecordingHandlers(mainWindow);

@@ -30,12 +30,9 @@ import { FindBar } from './components/Browser/FindBar';
 import { Onboarding } from './components/Onboarding';
 import { OfflineBanner } from './components/NetworkManager/OfflineBanner';
 import { useNetworkStore } from './store/network';
-import { IdentityPanel } from './components/GhanaCard/IdentityPanel';
-import { GovChatPanel } from './components/GovChat/GovChatPanel';
 import { TranslationPanel } from './components/Translation/TranslationPanel';
 import { LiteracyAssistant } from './components/DigitalLiteracy/LiteracyAssistant';
 import { ReportGenerator, type ReportData } from './components/ScreenshotReport/ReportGenerator';
-import { MobileMoneyPanel } from './components/MobileMoney/MobileMoneyPanel';
 import { initializeFeatures } from './features';
 import { initDesktopNotifications } from '@/services/DesktopNotificationBridge';
 import { KenteSidebar } from './components/KenteSystem/KenteSidebar';
@@ -51,7 +48,6 @@ import { useWorkspaceStore } from './store/workspaces';
 import { TabSearchModal } from './components/Tabs/TabSearchModal';
 import { useNotificationStore } from './store/notifications';
 import { useProfileStore } from './store/profiles';
-import { useVaultStore } from './store/vault';
 import { ProfileLauncher } from './components/Profiles/ProfileLauncher';
 import { MiniConverter } from './components/Exchange/MiniConverter';
 import { useExchangeStore } from './store/exchange';
@@ -59,8 +55,6 @@ import { useDownloadStore } from './store/downloads';
 
 const ImportBanner = React.lazy(() => import('./components/BrowserImport/ImportBanner'));
 import { MemorySaverBanner } from './components/Browser/MemorySaverBanner';
-import { PasswordSavePrompt } from './components/Passwords/PasswordSavePrompt';
-import { usePasswordStore } from './store/passwords';
 import { RegionSelector } from './components/Screenshots/RegionSelector';
 import { ScreenshotPreview } from './components/Screenshots/ScreenshotPreview';
 const RecorderControls = React.lazy(() => import('./components/ScreenRecorder/RecorderControls'));
@@ -202,12 +196,9 @@ export function App() {
   const [showTwiDictionary, _setShowTwiDictionary] = useState(false);
   const [readingMode, setReadingMode] = useState<{ active: boolean; content: string; title: string; url: string }>({ active: false, content: '', title: '', url: '' });
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [showIdentityPanel, setShowIdentityPanel] = useState(false);
-  const [showMessaging, setShowMessaging] = useState(false);
   const [showTranslationPanel, _setShowTranslationPanel] = useState(false);
   const [showLiteracyPanel, setShowLiteracyPanel] = useState(false);
   const [reportData, setReportData] = useState<ReportData | null>(null);
-  const [showMobileMoney, setShowMobileMoney] = useState(false);
   const [pwaData, setPwaData] = useState<PWAInstallData | null>(null);
   const [pwaInstallableData, setPwaInstallableData] = useState<PWAInstallData | null>(null);
   const [showDefaultBrowserPrompt, setShowDefaultBrowserPrompt] = useState(false);
@@ -216,9 +207,6 @@ export function App() {
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
   const [memorySaverBanner, setMemorySaverBanner] = useState<{
     tabId: string; memorySavedBytes: number; domain: string;
-  } | null>(null);
-  const [passwordPrompt, setPasswordPrompt] = useState<{
-    domain: string; username: string; password: string; url: string; tabId: string;
   } | null>(null);
 
   const handleProfileReady = async () => {
@@ -308,7 +296,7 @@ export function App() {
   useChromeCommand({
     onToggleHistory: () => setShowHistory(prev => !prev),
     onToggleBookmarks: () => setShowBookmarks(prev => !prev),
-    onToggleDownloads: () => useSidebarStore.getState().openPanel('downloads'),
+    onToggleDownloads: () => createTab('os-browser://downloads'),
     onBookmarkPage: async () => {
       const url = useNavigationStore.getState().currentUrl;
       if (url && url !== 'os-browser://newtab') {
@@ -510,11 +498,6 @@ export function App() {
       downloadCleanup = useDownloadStore.getState().init();
     } catch {}
 
-    // Vault — initialize store and listen for auto-capture events
-    let vaultCleanup: (() => void) | undefined;
-    try {
-      vaultCleanup = useVaultStore.getState().init();
-    } catch {}
 
     // Screen Recorder — load saved recordings
     try {
@@ -523,44 +506,6 @@ export function App() {
       }).catch(() => {});
     } catch {}
 
-    // Vault — show toast when auto-capture happens on gov sites
-    let vaultAutoCleanup: (() => void) | undefined;
-    try {
-      if (window.osBrowser?.vault?.onCaptured) {
-        vaultAutoCleanup = window.osBrowser.vault.onCaptured((data: any) => {
-          useNotificationStore.getState().addNotification({
-            type: 'info',
-            title: 'Interaction Captured',
-            message: `Page captured for your records: ${data?.title || data?.url || 'Unknown page'}`,
-            source: 'vault',
-            icon: 'shield',
-          });
-        });
-      }
-    } catch {}
-
-    // Password detection — show "Save password?" prompt
-    let passwordDetectedCleanup: (() => void) | undefined;
-    let passwordPageLoadedCleanup: (() => void) | undefined;
-    try {
-      if ((window as any).osBrowser?.password?.onDetected) {
-        passwordDetectedCleanup = (window as any).osBrowser.password.onDetected((data: any) => {
-          // Don't prompt if we already have this credential saved
-          const existing = usePasswordStore.getState().getPasswordForDomain(data.domain);
-          if (existing && existing.username === data.username) return;
-          setPasswordPrompt(data);
-        });
-      }
-      if ((window as any).osBrowser?.password?.onPageLoaded) {
-        passwordPageLoadedCleanup = (window as any).osBrowser.password.onPageLoaded((data: any) => {
-          // Check if we have saved credentials for this domain and autofill
-          const saved = usePasswordStore.getState().getPasswordForDomain(data.domain);
-          if (saved && saved.username && saved.password) {
-            (window as any).osBrowser.password.autofill(data.tabId, saved.username, saved.password);
-          }
-        });
-      }
-    } catch {}
 
     // Exchange Rate Overlay — listen for toggle events from the store
     const handleExchangeOverlay = async (e: Event) => {
@@ -601,13 +546,9 @@ export function App() {
       window.removeEventListener('keydown', handleWorkspaceKey);
       clearInterval(snoozeInterval);
       downloadCleanup?.();
-      vaultCleanup?.();
-      vaultAutoCleanup?.();
       window.removeEventListener('exchange:overlay-toggle', handleExchangeOverlay);
       window.removeEventListener('screenshot:start-region', handleStartRegion);
       window.removeEventListener('screenshot:captured', handleScreenshotCaptured);
-      passwordDetectedCleanup?.();
-      passwordPageLoadedCleanup?.();
     };
   }, []);
 
@@ -666,12 +607,6 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const handler = () => setShowIdentityPanel(prev => !prev);
-    window.addEventListener('os-browser:identity-panel', handler);
-    return () => window.removeEventListener('os-browser:identity-panel', handler);
-  }, []);
-
-  useEffect(() => {
     const handler = () => setShowTranslationPanel(prev => !prev);
     window.addEventListener('os-browser:translation-panel', handler);
     return () => window.removeEventListener('os-browser:translation-panel', handler);
@@ -698,32 +633,6 @@ export function App() {
     window.addEventListener('os-browser:generate-report', handler);
     return () => window.removeEventListener('os-browser:generate-report', handler);
   }, []);
-
-  useEffect(() => {
-    const handler = () => {
-      setShowMessaging(prev => {
-        const next = !prev;
-        if (next) window.osBrowser?.hideWebViews?.();
-        else if (!showCurrencyTools && !showTwiDictionary && !isOpen) window.osBrowser?.showWebViews?.();
-        return next;
-      });
-    };
-    window.addEventListener('os-browser:messaging', handler);
-    return () => window.removeEventListener('os-browser:messaging', handler);
-  }, [showCurrencyTools, showTwiDictionary, isOpen]);
-
-  useEffect(() => {
-    const handler = () => {
-      setShowMobileMoney(prev => {
-        const next = !prev;
-        if (next) window.osBrowser?.hideWebViews?.();
-        else if (!showCurrencyTools && !showTwiDictionary && !isOpen) window.osBrowser?.showWebViews?.();
-        return next;
-      });
-    };
-    window.addEventListener('os-browser:mobile-money', handler);
-    return () => window.removeEventListener('os-browser:mobile-money', handler);
-  }, [showCurrencyTools, showTwiDictionary, isOpen]);
 
   // PWA installable detection — listen for events from main process
   useEffect(() => {
@@ -845,26 +754,6 @@ export function App() {
             <SplitScreenContent />
           ) : (
             <div className="flex-1 overflow-y-auto">
-              {passwordPrompt && passwordPrompt.tabId === activeTabId && (
-                <PasswordSavePrompt
-                  domain={passwordPrompt.domain}
-                  username={passwordPrompt.username}
-                  password={passwordPrompt.password}
-                  url={passwordPrompt.url}
-                  onSave={() => {
-                    usePasswordStore.getState().addPassword({
-                      url: passwordPrompt.url,
-                      domain: passwordPrompt.domain,
-                      username: passwordPrompt.username,
-                      password: passwordPrompt.password,
-                      category: passwordPrompt.domain.endsWith('.gov.gh') ? 'government' : 'personal',
-                    });
-                    setPasswordPrompt(null);
-                  }}
-                  onNever={() => setPasswordPrompt(null)}
-                  onDismiss={() => setPasswordPrompt(null)}
-                />
-              )}
               {memorySaverBanner && memorySaverBanner.tabId === activeTabId && (
                 <MemorySaverBanner
                   tabId={memorySaverBanner.tabId}
@@ -895,24 +784,8 @@ export function App() {
         {/* Twi Dictionary */}
         {showTwiDictionary && <TwiDictionary onClose={() => setShowTwiDictionary(false)} />}
 
-        {/* GhanaCard Identity Panel */}
-        {showIdentityPanel && <IdentityPanel onClose={() => setShowIdentityPanel(false)} />}
-
         {/* Translation Panel */}
         {showTranslationPanel && <TranslationPanel onClose={() => setShowTranslationPanel(false)} />}
-
-        {/* Civil Service Messaging */}
-        {showMessaging && <GovChatPanel onClose={() => {
-          setShowMessaging(false);
-          if (!showCurrencyTools && !showTwiDictionary && !isOpen) window.osBrowser?.showWebViews?.();
-        }} />}
-
-        {/* Mobile Money Quick Pay */}
-        {showMobileMoney && <MobileMoneyPanel onClose={() => {
-          setShowMobileMoney(false);
-          if (!showCurrencyTools && !showTwiDictionary && !isOpen) window.osBrowser?.showWebViews?.();
-        }} />}
-
         {/* Digital Literacy Assistant */}
         {showLiteracyPanel && <LiteracyAssistant onClose={() => {
           setShowLiteracyPanel(false);

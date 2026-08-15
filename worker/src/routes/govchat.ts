@@ -15,6 +15,20 @@ interface DirectoryUser {
 
 export const govchatRoutes = new Hono<{ Bindings: Env; Variables: Variables }>();
 
+// Staff IDs, invite codes, and public email assertions are not authoritative
+// identity proof. Reject chat/session operations before state or Matrix access.
+govchatRoutes.use('*', async (c, next) => {
+  const pathname = new URL(c.req.url).pathname;
+  if (pathname.endsWith('/football/live') || pathname.endsWith('/football/recent')) {
+    return next();
+  }
+
+  return c.json({
+    error: 'GovChat identity is not configured',
+    code: 'GOVCHAT_IDENTITY_NOT_CONFIGURED',
+  }, 503);
+});
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -1510,7 +1524,6 @@ govchatRoutes.get('/calls/incoming', async (c) => {
 // ===========================================================================
 
 const FOOTBALL_API_HOST = 'v3.football.api-sports.io';
-const FOOTBALL_API_KEY = '5940ad08a6026fb4f094d701e2cfce2b';
 
 // Country flag emoji lookup
 const FLAG_MAP: Record<string, string> = {
@@ -1590,8 +1603,13 @@ const PRIORITY_LEAGUES = [332, 6, 39, 2, 140, 135, 78];
 // GET /football/live — current live matches
 govchatRoutes.get('/football/live', async (c) => {
   try {
+    const footballApiKey = c.env.FOOTBALL_API_KEY;
+    if (!footballApiKey) {
+      return c.json({ matches: [], error: 'Football data is not configured' }, 503);
+    }
+
     const res = await fetch(`https://${FOOTBALL_API_HOST}/fixtures?live=all`, {
-      headers: { 'x-apisports-key': FOOTBALL_API_KEY },
+      headers: { 'x-apisports-key': footballApiKey },
     });
     if (!res.ok) throw new Error(`API ${res.status}`);
     const data = await res.json() as { response: APIFixture[] };
@@ -1613,9 +1631,14 @@ govchatRoutes.get('/football/live', async (c) => {
 // GET /football/recent — results from today
 govchatRoutes.get('/football/recent', async (c) => {
   try {
+    const footballApiKey = c.env.FOOTBALL_API_KEY;
+    if (!footballApiKey) {
+      return c.json({ matches: [], error: 'Football data is not configured' }, 503);
+    }
+
     const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
     const res = await fetch(`https://${FOOTBALL_API_HOST}/fixtures?date=${today}&status=FT-AET-PEN`, {
-      headers: { 'x-apisports-key': FOOTBALL_API_KEY },
+      headers: { 'x-apisports-key': footballApiKey },
     });
     if (!res.ok) throw new Error(`API ${res.status}`);
     const data = await res.json() as { response: APIFixture[] };

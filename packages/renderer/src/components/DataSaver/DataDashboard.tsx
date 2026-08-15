@@ -379,19 +379,22 @@ export function DataDashboard() {
               />
             </div>
             <div>
-              <p className="text-[14px] font-semibold text-text-primary">Ultra Lite Mode</p>
+              <p className="text-[14px] font-semibold text-text-primary">Lite Mode (not available in alpha)</p>
               <p className="text-[12px] text-text-muted">
-                Block images, web fonts, autoplay videos, and tracking scripts to save data
+                Data measurement is available; request-level blocking and compression are not yet verified
               </p>
             </div>
           </div>
           <button
             onClick={toggleLiteMode}
+            disabled
             className="w-11 h-6 rounded-full transition-all relative shrink-0"
             style={{
-              background: liteModeEnabled ? 'var(--color-accent)' : 'var(--color-border-2)',
+              background: 'var(--color-border-2)',
+              opacity: 0.55,
+              cursor: 'not-allowed',
             }}
-            aria-label={liteModeEnabled ? 'Disable Lite Mode' : 'Enable Lite Mode'}
+            aria-label="Lite Mode unavailable in internal alpha"
             role="switch"
             aria-checked={liteModeEnabled}
           >

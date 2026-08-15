@@ -1,0 +1,94 @@
+name: Desktop CI and signed release gate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build_signed_package:
+        description: Build and verify a signed Windows release candidate
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop-quality:
+    name: Test, typecheck, build and audit
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Clean install
+        run: npm ci
+      - name: Run containment tests
+        run: npm test
+      - name: Scan source and distributables for credentials
+        run: npm run scan:security
+      - name: Typecheck all workspaces
+        run: npm run typecheck
+      - name: Build desktop bundles
+        run: npm run build
+      - name: Audit dependency graph
+        run: npm run audit:ci
+
+  signed-windows-package:
+    name: Signed Windows package
+    needs: desktop-quality
+    if: github.event_name == 'workflow_dispatch' && inputs.build_signed_package
+    runs-on: windows-2022
+    timeout-minutes: 45
+    environment: desktop-release
+    env:
+      CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+      CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Clean install
+        run: npm ci
+      - name: Require signing credentials
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:CSC_LINK)) {
+            throw 'WINDOWS_CSC_LINK is required by the desktop-release environment.'
+          }
+          if ([string]::IsNullOrWhiteSpace($env:CSC_KEY_PASSWORD)) {
+            throw 'WINDOWS_CSC_KEY_PASSWORD is required by the desktop-release environment.'
+          }
+      - name: Build signed NSIS package
+        run: npm run package:exe -- --publish never
+      - name: Verify notices and Authenticode signatures
+        run: npm run verify:package -- out
+      - name: Report installer SHA-256
+        shell: pwsh
+        run: Get-FileHash -Path 'out/*.exe' -Algorithm SHA256 | Format-Table -AutoSize
+      - name: Upload verified release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: os-browser-windows-signed-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            out/*.exe
+            out/*.blockmap
+            out/latest.yml
+            out/win-unpacked/LICENSES.chromium.html
+            out/win-unpacked/LICENSE.electron.txt

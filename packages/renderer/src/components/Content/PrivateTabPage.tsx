@@ -29,14 +29,13 @@ export function PrivateTabPage() {
 
         {/* Title */}
         <h1 className="text-[24px] font-bold text-center mb-6" style={{ color: '#e8e8ec' }}>
-          You've gone Private
+          Private browsing is unavailable
         </h1>
 
         {/* Description */}
         <p className="text-[14px] leading-relaxed text-center max-w-[600px] mx-auto mb-10" style={{ color: '#9ca0ae' }}>
-          Others who use this device won't see your activity, so you can browse more privately.
-          This won't change how data is collected by websites you visit and the services they use.
-          Bookmarks and downloads will still be saved.
+          This internal-alpha build has not completed storage-isolation and deletion testing.
+          Do not use this window for sensitive work. Close it and continue in your managed profile.
         </p>
 
         {/* Two columns */}
@@ -44,13 +43,13 @@ export function PrivateTabPage() {
           {/* Won't save */}
           <div>
             <h3 className="text-[14px] font-semibold mb-3" style={{ color: '#e8e8ec' }}>
-              OS Browser won't save:
+              Until validation is complete:
             </h3>
             <ul className="space-y-2.5">
               {[
-                { icon: EyeOff, text: 'Your browsing history' },
-                { icon: Cookie, text: 'Cookies and site data' },
-                { icon: FileText, text: 'Information entered in forms' },
+                { icon: EyeOff, text: 'Do not assume browsing history is discarded' },
+                { icon: Cookie, text: 'Do not assume cookies or cache are isolated' },
+                { icon: FileText, text: 'Do not enter confidential information' },
               ].map(item => (
                 <li key={item.text} className="flex items-start gap-2.5">
                   <item.icon size={14} className="shrink-0 mt-0.5" style={{ color: '#6b7080' }} />
@@ -85,18 +84,18 @@ export function PrivateTabPage() {
           <div className="flex items-center gap-3 mb-2">
             <Shield size={18} style={{ color: '#D4A017' }} />
             <h3 className="text-[14px] font-semibold" style={{ color: '#e8e8ec' }}>
-              Third-party cookies are blocked
+              Privacy protections are not verified
             </h3>
           </div>
           <p className="text-[13px] leading-relaxed pl-[30px]" style={{ color: '#7a7f8e' }}>
-            When you're in Private mode, sites can't use third-party cookies to track you.
-            Ads and trackers are also blocked at the network level for enhanced privacy.
+            Content-blocking rules may reduce some third-party requests, but they do not provide anonymity,
+            guaranteed tracker blocking, or a verified private session.
           </p>
         </div>
 
         {/* Ghana branding */}
         <p className="text-center mt-10 text-[11px]" style={{ color: '#4a4e5a' }}>
-          OS Browser Private Mode — Your data stays in Ghana. Sovereign. Private. Yours.
+          OS Browser Gov — Internal alpha. Private browsing disabled pending verification.
         </p>
       </div>
     </div>

@@ -11,7 +11,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'matrix-sdk': ['matrix-js-sdk'],
           'vendor-react': ['react', 'react-dom'],
           'vendor-zustand': ['zustand'],
         }
@@ -23,8 +22,5 @@ export default defineConfig({
     // matrix-js-sdk expects `global` to exist (Node.js convention)
     global: 'globalThis',
   },
-  optimizeDeps: {
-    // Ensure matrix-js-sdk and its crypto deps are pre-bundled
-    include: ['matrix-js-sdk'],
-  },
+
 });

@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Dimensions,
   Vibration,
+  type ColorValue,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSettingsStore } from '../../store/settings';
@@ -173,7 +174,7 @@ export default function MinesweeperScreen({ onBack }: MinesweeperScreenProps) {
     const isTriggered =
       triggeredCell && triggeredCell[0] === row && triggeredCell[1] === col;
 
-    let bgColor = c.surface2;
+    let bgColor: ColorValue = c.surface2;
     let borderStyle: 'raised' | 'flat' = 'raised';
     let content: React.ReactNode = null;
 

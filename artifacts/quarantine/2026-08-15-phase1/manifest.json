@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "createdAtUtc": "2026-08-15T08:29:56.4653829Z",
+  "workspace": ".",
+  "status": "quarantined",
+  "rawSecretValuesIncluded": false,
+  "artifacts": [
+    {
+      "originalPath": "out/OS Browser Setup 1.0.0.exe",
+      "quarantinePath": "artifacts/quarantine/2026-08-15-phase1/out/OS Browser Setup 1.0.0.exe",
+      "category": "stale-unsigned-release-container",
+      "evidence": "Stale installer built before source containment; Authenticode verification reported NotSigned.",
+      "sha256": "b1f9a02e466dc47d4a2e5c70fb2c283afc80cf3d3ef07f650820a5591851e36c",
+      "bytes": 78471561,
+      "lastWriteTimeUtc": "2026-05-11T17:27:05.2957392Z",
+      "state": "quarantined",
+      "movedAtUtc": "2026-08-15T08:29:56.6780816Z"
+    },
+    {
+      "originalPath": "out/win-unpacked/OS Browser.exe",
+      "quarantinePath": "artifacts/quarantine/2026-08-15-phase1/out/win-unpacked/OS Browser.exe",
+      "category": "retired-football-provider-credential",
+      "evidence": "Direct stable-fingerprint match; Authenticode verification also reported NotSigned.",
+      "sha256": "3b62793438ab5f3d6e322863f73b96108539913cdc046fb2502c594e88ac7fd7",
+      "bytes": 188782080,
+      "lastWriteTimeUtc": "2026-05-11T17:26:50.5054645Z",
+      "state": "quarantined",
+      "movedAtUtc": "2026-08-15T08:29:57.0427146Z"
+    },
+    {
+      "originalPath": "out/win-unpacked/resources/app.asar",
+      "quarantinePath": "artifacts/quarantine/2026-08-15-phase1/out/win-unpacked/resources/app.asar",
+      "category": "retired-device-enrollment-secret",
+      "evidence": "Direct stable-fingerprint match.",
+      "sha256": "a3a9bfffdc5f5c75bb907e3823add28d2e2f414fa526e11102ccfe76ab7c6131",
+      "bytes": 19693385,
+      "lastWriteTimeUtc": "2026-05-11T17:26:49.3522577Z",
+      "state": "quarantined",
+      "movedAtUtc": "2026-08-15T08:29:57.0793441Z"
+    },
+    {
+      "originalPath": "out/OS-Mini-v1.0.0-release.apk",
+      "quarantinePath": "artifacts/quarantine/2026-08-15-phase1/out/OS-Mini-v1.0.0-release.apk",
+      "category": "retired-device-enrollment-secret",
+      "evidence": "Direct stable-fingerprint match.",
+      "sha256": "c26fd7db4c13e0c15db95ad2e27f65de96cdf516564659b123a5b7fff356ce9d",
+      "bytes": 31218219,
+      "lastWriteTimeUtc": "2026-03-28T17:43:22.4691114Z",
+      "state": "quarantined",
+      "movedAtUtc": "2026-08-15T08:29:57.1301891Z"
+    },
+    {
+      "originalPath": "os-browser-mobile/OS-Mini-v1.0.0-release.apk",
+      "quarantinePath": "artifacts/quarantine/2026-08-15-phase1/os-browser-mobile/OS-Mini-v1.0.0-release.apk",
+      "category": "retired-device-enrollment-secret",
+      "evidence": "Direct stable-fingerprint match.",
+      "sha256": "f73ee16f9f2ea291d0fff34a46d5fa799c53f767df4180461f8b561ac8069241",
+      "bytes": 24312265,
+      "lastWriteTimeUtc": "2026-05-09T19:42:48.6712066Z",
+      "state": "quarantined",
+      "movedAtUtc": "2026-08-15T08:29:57.1704025Z"
+    },
+    {
+      "originalPath": "os-browser-mobile/app-release.apk",
+      "quarantinePath": "artifacts/quarantine/2026-08-15-phase1/os-browser-mobile/app-release.apk",
+      "category": "retired-device-enrollment-secret",
+      "evidence": "Direct stable-fingerprint match.",
+      "sha256": "5199f49603b637d8e6c33f4ac93f3d3c5847689c77bc92fbce06381ca323b38b",
+      "bytes": 24312265,
+      "lastWriteTimeUtc": "2026-05-09T19:42:48.8133178Z",
+      "state": "quarantined",
+      "movedAtUtc": "2026-08-15T08:29:57.2140001Z"
+    },
+    {
+      "originalPath": "os-browser-mobile/dist/_expo/static/js/android/index-5ccd6e4057815e6ca69d8f1045c76d4f.hbc",
+      "quarantinePath": "artifacts/quarantine/2026-08-15-phase1/os-browser-mobile/dist/_expo/static/js/android/index-5ccd6e4057815e6ca69d8f1045c76d4f.hbc",
+      "category": "retired-device-enrollment-secret",
+      "evidence": "Direct stable-fingerprint match.",
+      "sha256": "250a1adc22e50fae758a7531646ae481ecd3fc30aaa311441e0fbf2351b4cbbc",
+      "bytes": 1688732,
+      "lastWriteTimeUtc": "2026-03-28T18:23:42.6332308Z",
+      "state": "quarantined",
+      "movedAtUtc": "2026-08-15T08:29:57.2246624Z"
+    },
+    {
+      "originalPath": "os-browser-mobile/dist/_expo/static/js/android/index-5ccd6e4057815e6ca69d8f1045c76d4f.hbc.map",
+      "quarantinePath": "artifacts/quarantine/2026-08-15-phase1/os-browser-mobile/dist/_expo/static/js/android/index-5ccd6e4057815e6ca69d8f1045c76d4f.hbc.map",
+      "category": "retired-device-enrollment-secret",
+      "evidence": "Direct stable-fingerprint match.",
+      "sha256": "58c9ba50ac1d383cc2c42a01c0dc583458b11f9c2b53c1b7200cc0b59cf4cc04",
+      "bytes": 5072186,
+      "lastWriteTimeUtc": "2026-03-28T18:23:42.6352315Z",
+      "state": "quarantined",
+      "movedAtUtc": "2026-08-15T08:29:57.2548703Z"
+    }
+  ],
+  "completedAtUtc": "2026-08-15T08:29:57.2587555Z"
+}

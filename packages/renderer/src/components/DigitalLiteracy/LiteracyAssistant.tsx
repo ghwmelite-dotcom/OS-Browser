@@ -230,7 +230,7 @@ function PageExplainerTab() {
             >
               <ShieldCheck size={18} style={{ color: '#006B3F' }} />
               <div>
-                <p className="text-[12px] font-bold" style={{ color: '#006B3F' }}>Official Government Site</p>
+                <p className="text-[12px] font-bold" style={{ color: '#006B3F' }}>Recognized government-domain pattern</p>
                 <p className="text-[11px] text-text-muted">{pageAnalysis.govBadge}</p>
               </div>
             </div>
@@ -416,7 +416,7 @@ function PhishingDetectionTab() {
           {getRiskLabel(riskLevel)}
         </h4>
         <p className="text-[12px] text-text-muted">
-          {riskLevel === 'safe' && 'This page appears safe to use.'}
+          {riskLevel === 'safe' && 'No obvious URL warning was detected; this is not a security verdict.'}
           {riskLevel === 'caution' && 'Exercise caution with this page.'}
           {riskLevel === 'warning' && 'This page may not be safe. Be very careful.'}
         </p>
