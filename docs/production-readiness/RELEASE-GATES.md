@@ -15,7 +15,11 @@ No installer, APK or update is releasable merely because it builds.
 - [x] Deploy fail-closed containment to both legacy Worker hosts used by desktop and mobile clients.
 - [x] Remove the retired device-enrollment and Synapse registration secret copies from active Worker deployments.
 - [x] Delete the 7 legacy device-token and 8 legacy GovChat-session records by exact KV key.
-- [ ] Invalidate the corresponding Matrix access tokens/devices and rotate the Synapse homeserver registration secret.
+- [x] Add an execution guard that retires the unsafe one-command Synapse bootstrap before it generates or prints credentials.
+- [ ] Verify the GovChat SSH host key out of band, establish named least-privilege operator access and capture restorable backup evidence.
+- [ ] Contain public Synapse traffic and keep `/_synapse/admin/...` private before using any administration credential.
+- [ ] Reconstruct the potentially affected Synapse cohort, invalidate every affected device/token and rotate the homeserver registration secret.
+- [ ] Repair the `govchat.askozzy.work` public TLS chain and restore client access only after credential-revocation gates pass.
 - [ ] Prevent or strictly govern rollback to historical Worker versions that retain vulnerable code or retired secret bindings.
 - [ ] Rotate/revoke the previously exposed football provider credential; set the replacement only with `wrangler secret put FOOTBALL_API_KEY`.
 - [ ] Provision an organization-controlled Windows signing certificate/HSM and timestamping service.
