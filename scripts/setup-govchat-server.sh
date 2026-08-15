@@ -6,6 +6,21 @@
 # Usage: curl -sSL <url> | bash
 # Or: bash setup-govchat-server.sh
 #
+# RETIRED: retained temporarily as incident evidence only.
+#
+# The former bootstrap prints generated credentials, writes a plaintext
+# credential bundle, uses mutable container tags, and exposes the Synapse
+# Admin API through the public reverse proxy. It must not be run or copied into
+# another environment. See the incident runbook for recovery and replacement
+# gates.
+
+cat >&2 <<'EOF'
+This unsafe GovChat bootstrap is retired and intentionally cannot run.
+Use docs/production-readiness/SYNAPSE-INCIDENT-RUNBOOK.md.
+EOF
+
+exit 78
+
 
 set -e
 

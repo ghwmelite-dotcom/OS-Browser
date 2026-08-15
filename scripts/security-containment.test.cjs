@@ -96,12 +96,28 @@ test('sensitive alpha features are absent from the active renderer graph', () =>
 test('packaging preserves notices and rejects unsigned releases', () => {
   const config = source('electron-builder.yml');
   const afterPack = source('scripts/afterPack.js');
+  const workflow = source('.github/workflows/desktop-ci.yml');
+  const mobileWorkflow = source('.github/workflows/mobile-ci.yml');
+  const verifier = source('scripts/verify-windows-package.cjs');
 
   assert.match(config, /forceCodeSigning: true/);
   assert.match(config, /verifyUpdateCodeSignature: true/);
   assert.doesNotMatch(config, /!\*\*\/LICENSE/);
   assert.doesNotMatch(afterPack, /unlinkSync\(licensesFile\)/);
   assert.match(afterPack, /Preserve LICENSES\.chromium\.html/);
+  assert.match(workflow, /EXPECTED_WINDOWS_SIGNER_SUBJECT/);
+  assert.match(workflow, /EXPECTED_WINDOWS_SIGNER_THUMBPRINT/);
+  assert.match(verifier, /TimeStamperCertificate/);
+  assert.match(verifier, /Expected signer subject/);
+  assert.match(verifier, /Expected signer thumbprint/);
+
+  for (const workflowSource of [workflow, mobileWorkflow]) {
+    const actionRefs = [...workflowSource.matchAll(/uses:\s+([^\s#]+)/g)].map((match) => match[1]);
+    assert.ok(actionRefs.length > 0, 'workflow must use at least one external Action');
+    for (const actionRef of actionRefs) {
+      assert.match(actionRef, /@[a-f0-9]{40}$/i, `Action must be pinned to an immutable commit: ${actionRef}`);
+    }
+  }
 });
 test('legacy tokens, Vault capture, and agent workflows are disabled at boundaries', () => {
   const auth = source('worker/src/middleware/auth.ts');

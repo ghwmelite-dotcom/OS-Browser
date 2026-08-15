@@ -12,6 +12,15 @@ No installer, APK or update is releasable merely because it builds.
 - [x] Private, identity, password, messaging, MoMo and offline-capture entry points are disabled.
 - [x] Chromium and dependency notices are preserved by packaging configuration.
 - [x] Windows packaging requires code signing and update signature verification.
+- [x] Deploy fail-closed containment to both legacy Worker hosts used by desktop and mobile clients.
+- [x] Remove the retired device-enrollment and Synapse registration secret copies from active Worker deployments.
+- [x] Delete the 7 legacy device-token and 8 legacy GovChat-session records by exact KV key.
+- [x] Add an execution guard that retires the unsafe one-command Synapse bootstrap before it generates or prints credentials.
+- [ ] Verify the GovChat SSH host key out of band, establish named least-privilege operator access and capture restorable backup evidence.
+- [ ] Contain public Synapse traffic and keep `/_synapse/admin/...` private before using any administration credential.
+- [ ] Reconstruct the potentially affected Synapse cohort, invalidate every affected device/token and rotate the homeserver registration secret.
+- [ ] Repair the `govchat.askozzy.work` public TLS chain and restore client access only after credential-revocation gates pass.
+- [ ] Prevent or strictly govern rollback to historical Worker versions that retain vulnerable code or retired secret bindings.
 - [ ] Rotate/revoke the previously exposed football provider credential; set the replacement only with `wrangler secret put FOOTBALL_API_KEY`.
 - [ ] Provision an organization-controlled Windows signing certificate/HSM and timestamping service.
 - [ ] Produce a fresh signed Electron 43 installer; verify Authenticode chain, timestamp and SmartScreen behavior.
@@ -41,12 +50,14 @@ No installer, APK or update is releasable merely because it builds.
 
 The `Desktop CI and signed release gate` workflow runs on Windows for every push and pull request. Its ordinary quality job performs a clean `npm ci`, containment tests, full workspace typechecking, a fresh desktop build and a high-severity dependency audit. It does not package and does not require access to signing credentials.
 
-Signed packaging is a separate, manually requested job protected by the `desktop-release` GitHub Environment. Configure that Environment with required reviewers and the `WINDOWS_CSC_LINK` and `WINDOWS_CSC_KEY_PASSWORD` secrets. The job must remain unavailable to untrusted pull requests and must never expose either secret in logs or artifacts.
+Signed packaging is a separate, manually requested job protected by the `desktop-release` GitHub Environment. Configure that Environment with required reviewers, the `WINDOWS_CSC_LINK` and `WINDOWS_CSC_KEY_PASSWORD` secrets, and the non-secret `WINDOWS_SIGNER_SUBJECT` and `WINDOWS_SIGNER_THUMBPRINT` environment variables. The job must remain unavailable to untrusted pull requests and must never expose either signing secret in logs or artifacts.
 
 The signed job rebuilds before invoking electron-builder, refuses missing signing credentials, and then runs `npm run verify:package -- out`. Verification fails unless:
 
 - `out/win-unpacked/LICENSES.chromium.html` and `LICENSE.electron.txt` exist and are non-trivial;
 - at least one top-level installer and packaged application executable exist; and
-- every target installer and application executable has a valid Authenticode signature with a signer subject and certificate thumbprint.
+- every target installer and application executable has a valid Authenticode signature;
+- every signature exactly matches the environment-approved publisher subject and certificate thumbprint; and
+- every signature includes a timestamp certificate.
 
 The workflow uploads a release-candidate artifact for review; it does not publish a GitHub Release or widen an update channel. Promotion still requires the clean-VM install, upgrade, rollback, uninstall, SmartScreen, timestamp, SBOM/provenance and managed-pilot approvals listed above.

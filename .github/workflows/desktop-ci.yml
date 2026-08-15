@@ -25,9 +25,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
@@ -54,11 +54,13 @@ jobs:
     env:
       CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
       CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
+      EXPECTED_WINDOWS_SIGNER_SUBJECT: ${{ vars.WINDOWS_SIGNER_SUBJECT }}
+      EXPECTED_WINDOWS_SIGNER_THUMBPRINT: ${{ vars.WINDOWS_SIGNER_THUMBPRINT }}
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
@@ -73,6 +75,12 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($env:CSC_KEY_PASSWORD)) {
             throw 'WINDOWS_CSC_KEY_PASSWORD is required by the desktop-release environment.'
           }
+          if ([string]::IsNullOrWhiteSpace($env:EXPECTED_WINDOWS_SIGNER_SUBJECT)) {
+            throw 'WINDOWS_SIGNER_SUBJECT is required by the desktop-release environment.'
+          }
+          if ([string]::IsNullOrWhiteSpace($env:EXPECTED_WINDOWS_SIGNER_THUMBPRINT)) {
+            throw 'WINDOWS_SIGNER_THUMBPRINT is required by the desktop-release environment.'
+          }
       - name: Build signed NSIS package
         run: npm run package:exe -- --publish never
       - name: Verify notices and Authenticode signatures
@@ -81,7 +89,7 @@ jobs:
         shell: pwsh
         run: Get-FileHash -Path 'out/*.exe' -Algorithm SHA256 | Format-Table -AutoSize
       - name: Upload verified release candidate
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: os-browser-windows-signed-${{ github.sha }}
           if-no-files-found: error
